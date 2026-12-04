@@ -1,1688 +1,751 @@
-<!DOCTYPE html>
+herei<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    
-    <!-- الإضافات بتاعة ملء الشاشة زي الكود القديم -->
-    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-
-    <title>تفاصيل العملية</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <title>شاومي برو - الإصدار النهائي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            -webkit-tap-highlight-color: transparent;
+        @font-face {
+            font-family: 'Microsoft Uighur';
+            src: local('Microsoft Uighur'), local('Microsoft Uighur Regular'), local('Tahoma'), local('Noto Naskh Arabic');
+            font-weight: normal;
+            font-style: normal;
         }
-
-        /* ===== التعديل: html و body كل واحد لوحده + fallback ===== */
-        html {
-            width: 100%;
-            height: 100%;      /* fallback للمتصفحات القديمة */
-            height: 100dvh;    /* الحديث */
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-            overscroll-behavior: none;
+        :root {
+            --bg-ui: url('https://images.unsplash.com/photo-1620121692029-d088224ddc74?q=80&w=2000');
+            --system-font: 'Cairo', sans-serif;
+            --clock-font: 'Microsoft Uighur', 'Tahoma', 'Noto Naskh Arabic', sans-serif;
+            --miui-radius: 22px;
+            --phone-width: 100%;
+            --phone-height: 100vh;
         }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--system-font); outline: none; }
+        body { background-color: #1a1a1a; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden; }
+        .phone-frame { width: var(--phone-width); height: var(--phone-height); max-width: 500px; position: relative; overflow: hidden; border: none; box-shadow: 0 0 30px rgba(0,0,0,0.5); background-color: #000; }
 
-        body {
-            width: 100%;
-            height: 100%;
-            margin: 0;
-            padding: 0;
-            background-color: #ffffff;
-            font-family: 'Noto Sans Arabic', 'Roboto', sans-serif;
-            font-size: 16px;
-            overflow: hidden;
-            overscroll-behavior: none;
-        }
+        #bgLayer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; background: var(--bg-ui) center/cover no-repeat; pointer-events: none; will-change: transform; }
+        #dimOverlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 997; background: rgba(0,0,0,0.18); pointer-events: none; display: block; }
 
-        .screen {
-            width: 100%;
-            height: 100%;
-            background-color: #ffffff;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            overflow-y: auto;
-            overflow-x: hidden;
-            -webkit-overflow-scrolling: touch;
-        }
+        .phone-content { height: 100%; overflow-y: auto; padding-bottom: 20px; -webkit-overflow-scrolling: touch; position: relative; z-index: 1; }
+        .phone-content::-webkit-scrollbar { display: none; }
+        .status-bar { height: 44px; padding: 0 25px; display: flex; justify-content: space-between; align-items: center; color: white; z-index: 2000; position: relative; margin-top: env(safe-area-inset-top); }
+        .status-left { display: flex; align-items: baseline; }
+        .editable-time { cursor: text; font-weight: 400; font-size: 15px; letter-spacing: 0.5px; font-family: var(--clock-font); line-height: 1.2; }
+        .status-right { display: flex; align-items: center; gap: 8px; }
+        .network-speed { font-size: 10px; font-weight: 600; direction: ltr; display: flex; gap: 1px; opacity: 0.95; cursor: text; margin-left: -5px; }
+        .signal-container { display: flex; flex-direction: column; align-items: center; position: relative; justify-content: center; line-height: 1; }
+        .network-type { font-size: 8px; font-weight: 900; position: absolute; top: -4px; left: 0; transform: translateX(-50%); letter-spacing: -0.2px; }
+        .signal-icon { font-size: 11px; }
+        .battery-container { position: relative; width: 28px; height: 13px; border: 1.2px solid rgba(255,255,255,0.8); border-radius: 3.5px; display: flex; align-items: center; justify-content: center; padding: 1px; }
+        .battery-container::after { content: ''; position: absolute; right: -3.5px; top: 3.5px; width: 2.5px; height: 4.5px; background: rgba(255,255,255,0.8); border-radius: 0 1.5px 1.5px 0; }
+        .battery-level { position: absolute; left: 1.5px; top: 1.5px; bottom: 1.5px; background: #fff; border-radius: 1.5px; z-index: 1; }
+        .battery-percentage { position: relative; z-index: 2; font-size: 8.5px; font-weight: 900; color: #000; line-height: 1; transform: scale(0.9); }
+        .google-widget { margin: 20px 20px 10px 20px; background: rgba(255,255,255,0.95); height: 48px; border-radius: 24px; display: flex; align-items: center; padding: 0 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .google-logo { width: 20px; margin-left: 12px; }
+        .google-search-text { flex: 1; color: #70757a; font-size: 15px; text-align: right; }
+        .google-icons { display: flex; gap: 12px; color: #5f6368; font-size: 18px; }
+        .main-widget-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 30px; color: white; text-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+        .weather-box { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 18px; font-weight: 600; }
+        .weather-icon { font-size: 32px; color: #ffeb3b; }
+        #dateDisplay { font-family: var(--clock-font); font-weight: 400; font-size: 20px; color: rgba(255,255,255,0.95); text-shadow: none; margin-top: 0; }
+        .big-clock-box { text-align: left; }
+        .widget-big-time { font-family: var(--clock-font); font-size: 64px; font-weight: 400; line-height: 1; }
+        .app-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; padding: 10px 20px; margin-top: 10px; }
+        .app-item { display: flex; flex-direction: column; align-items: center; margin-bottom: 15px; cursor: pointer; }
+        .icon-box { width: 62px; height: 62px; border-radius: var(--miui-radius); margin-bottom: 8px; display: flex; justify-content: center; align-items: center; font-size: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .app-name { color: white; font-size: 12px; text-align: center; font-weight: 600; pointer-events: none; text-shadow: 0 1px 3px rgba(0,0,0,0.5); }
+        .ussd-box { position: absolute; bottom: 40px; left: 5% !important; right: 5% !important; width: 90% !important; background: #ffffff; border-radius: 16px !important; padding: 20px 0 0 0 !important; box-shadow: 0 10px 40px rgba(0,0,0,0.4); z-index: 1000; border: none !important; overflow: hidden !important; font-family: 'Cairo', 'Roboto', sans-serif !important; transition: bottom 0.1s ease-out; }
+        .ussd-body { font-size: 17px !important; font-weight: 400 !important; color: #555555 !important; margin-bottom: 10px !important; padding: 0 25px !important; line-height: 1.8 !important; text-align: right !important; direction: rtl !important; }
+        .ussd-body .editable { font-weight: 400 !important; color: #555555 !important; background: transparent !important; padding: 0 !important; display: inline !important; direction: ltr !important; unicode-bidi: embed; outline: none; }
+        .ussd-input { display: block !important; width: 88% !important; margin: 0 auto 5px auto !important; border: none !important; border-bottom: 2px solid #00c853 !important; border-radius: 0 !important; background: transparent !important; font-size: 16px !important; padding: 5px 0 !important; outline: none !important; height: 32px; color: #555 !important; direction: auto !important; }
+        .ussd-actions { display: flex !important; direction: rtl !important; gap: 0 !important; }
+        .u-btn { flex: 1; background: transparent !important; color: #00c853 !important; border-radius: 0 !important; padding: 16px 0 !important; font-size: 16px !important; font-weight: 400 !important; cursor: pointer; font-family: inherit !important; border: none; border-top: 1px solid #e0e0e0 !important; outline: none; }
+        .u-cancel { border-left: 1px solid #e0e0e0 !important; }
+        #waControl { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #f0f2f5; z-index: 5000; display: none; flex-direction: column; overflow-y: auto; }
+        .wa-header { background: #008069; color: white; padding: 45px 20px 15px; font-weight: bold; display: flex; align-items: center; gap: 15px; }
+        .wa-body { padding: 15px; flex: 1; overflow-y: auto; }
+        .wa-card { background: white; border-radius: 12px; padding: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        .wa-input { width: 100%; border: 1px solid #ddd; border-radius: 8px; padding: 10px; font-family: 'Cairo', sans-serif; margin-top: 5px; outline: none; }
+        .wa-save-btn { background: #00a884; color: white; border: none; width: 100%; padding: 12px; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .duplicateAlert { background: #fff3cd; color: #856404; padding: 10px; border-radius: 8px; margin-top: 10px; font-size: 12px; display: none; border: 1px solid #ffeeba; }
+        .clean-btn { background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; float: left; font-family: 'Cairo', sans-serif; font-size: 11px; }
+        #waCounter { text-align:center; margin-top:10px; font-weight:bold; color:#008069; }
+        .toggle-switch { display: flex; align-items: center; justify-content: space-between; background: #f0f2f5; padding: 10px 12px; border-radius: 28px; margin: 10px 0; }
+        .toggle-switch label { font-weight: bold; color: #333; cursor: pointer; }
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: 0.3s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; right: 3px; bottom: 3px; background-color: white; transition: 0.3s; border-radius: 50%; }
+        input:checked + .slider { background-color: #008069; }
+        input:checked + .slider:before { transform: translateX(-24px); }
+        .random-range { display: flex; gap: 10px; margin-top: 10px; }
+        .random-range input { width: 50%; }
 
-        /* ================= 1. شريط الحالة العلوي ================= */
-        .status-bar {
-            height: 36px;
-            padding: 4px 20px 0 20px;
-            background-color: #ffffff;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            direction: ltr;
-            font-family: 'Roboto', sans-serif;
-            flex-shrink: 0;
-        }
-
-        .status-left {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .battery-wrap {
-            display: inline-flex;
-            align-items: center;
-        }
-
-        .battery-pill {
-            width: 32px;
-            height: 15px;
-            background-color: #9e9e9e;
-            border-radius: 7.5px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #ffffff;
-            font-size: 10.5px;
-            font-weight: 700;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .battery-fill {
+        /* شريط التنقل السفلي - 3 أزرار بحجم الأصلي */
+        .main-nav-container {
             position: absolute;
-            left: 0;
-            top: 0;
             bottom: 0;
-            width: 72%;
-            background-color: #6e6e6e;
-            transition: width 0.25s ease;
-        }
-
-        .battery-pill span {
-            position: relative;
-            z-index: 1;
-        }
-
-        .battery-cap {
-            width: 2px;
-            height: 6px;
-            background-color: #9e9e9e;
-            border-radius: 0 2px 2px 0;
-            margin-left: 1px;
-        }
-
-        .sim-signals {
-            display: flex;
-            align-items: center;
-            gap: 3px;
-            margin-left: 2px;
-        }
-
-        .net-type {
-            font-size: 14px;
-            font-weight: 500;
-            color: #111111;
-            margin-left: 1px;
-        }
-
-        .net-speed {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            line-height: 0.92;
-            font-size: 9px;
-            font-weight: 500;
-            color: #111111;
-        }
-
-        .clock-val {
-            font-size: 15.5px;
-            font-weight: 500;
-            color: #111111;
-        }
-
-        /* ================= 2. الهيدر الأسود ================= */
-        .app-header {
-            height: 92px;
-            background-color: #000000;
-            padding: 0 24px 20px 24px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            flex-shrink: 0;
-        }
-
-        .header-title {
-            font-family: 'Noto Sans Arabic', sans-serif;
-            color: #ffffff;
-            font-size: 16.5px;
-            font-weight: 500;
-            user-select: none;
-            -webkit-user-select: none;
-            cursor: default;
-        }
-
-        .back-btn {
-            position: absolute;
-            right: 24px;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background-color: #141414;
-            border: 1px solid #4a4a4a;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            user-select: none;
-            -webkit-user-select: none;
-            transition: transform 0.12s ease, background-color 0.15s ease;
-        }
-
-        .back-btn:active {
-            transform: scale(0.94);
-            background-color: #2b2b2b;
-        }
-
-        /* ================= 3. جسم الصفحة الأبيض ================= */
-        .main-sheet {
-            flex: 1;
-            background-color: #ffffff;
-            border-top-left-radius: 26px;
-            border-top-right-radius: 26px;
-            margin-top: -20px;
-            padding: 28px 18px 8px 18px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            position: relative;
-            z-index: 2;
-        }
-
-        .success-badge {
-            width: 88px;
-            height: 88px;
-            border-radius: 50%;
-            background-color: #24b42e;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 22px;
-            cursor: pointer;
-            user-select: none;
-            transition: transform 0.12s ease;
-        }
-
-        .success-badge:active {
-            transform: scale(0.95);
-        }
-
-        /* المبلغ الرئيسي */
-        .amount-row {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            direction: rtl;
-            margin-bottom: 4px;
-        }
-
-        .amount-number {
-            font-family: 'Roboto', sans-serif;
-            font-size: 29px;
-            font-weight: 400;
-            color: #1a1a1a;
-            direction: ltr;
-            line-height: 1.15;
-            letter-spacing: -0.2px;
-        }
-
-        .currency-label {
-            font-family: 'Noto Sans Arabic', sans-serif;
-            font-size: 20px;
-            font-weight: 500;
-            color: #1a1a1a;
-            line-height: 1.15;
-        }
-
-        .info-circle {
-            width: 14px;
-            height: 14px;
-            border-radius: 50%;
-            border: 1.2px solid #222222;
-            color: #222222;
-            font-family: 'Roboto', sans-serif;
-            font-size: 9.5px;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            line-height: 1;
-            margin-right: 2px;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-
-        /* السطر الفرعي تحت المبلغ */
-        .sub-status-line {
-            font-family: 'Noto Sans Arabic', sans-serif;
-            font-size: 13px;
-            color: #8e8e8e;
-            font-weight: 400;
-            margin-bottom: 22px;
-            text-align: center;
-        }
-
-        /* ================= 4. البطاقات البيضاء ================= */
-        .card-box {
+            left: 0;
             width: 100%;
-            background-color: #ffffff;
-            border-radius: 18px;
-            border: 1px solid #c7c7c7;
-            padding: 4px 18px;
-            margin-bottom: 18px;
-        }
-
-        .card-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px 0;
-            border-bottom: 1px solid #ededed;
-        }
-
-        .card-row:last-child {
-            border-bottom: none;
-        }
-
-        .card-row.party-block {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 10px;
-            padding: 16px 0;
-        }
-
-        .party-label {
-            font-family: 'Noto Sans Arabic', sans-serif;
-            font-size: 13.5px;
-            color: #8e8e8e;
-            font-weight: 400;
-            text-align: right;
-            user-select: none;
-        }
-
-        /* الأسماء والأرقام على اليمين بشكل صريح */
-        .party-details {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 10px;
-            width: 100%;
-            direction: rtl;
-            text-align: right;
-            font-family: 'Noto Sans Arabic', 'Roboto', sans-serif;
-            font-size: 14px;
-            color: #1a1a1a;
-            font-weight: 400;
-        }
-
-        .party-details > div {
-            width: 100%;
-            text-align: right;
-        }
-
-        .field-label {
-            font-family: 'Noto Sans Arabic', sans-serif;
-            font-size: 13.5px;
-            color: #8e8e8e;
-            font-weight: 400;
-            user-select: none;
-        }
-
-        .field-val {
-            font-family: 'Noto Sans Arabic', 'Roboto', sans-serif;
-            font-size: 14px;
-            color: #1a1a1a;
-            font-weight: 400;
-            text-align: left;
-        }
-
-        .field-val.ar-text {
-            font-family: 'Noto Sans Arabic', sans-serif;
-            text-align: left;
-            font-size: 14px;
-            font-weight: 400;
-            color: #1a1a1a;
-        }
-
-        .field-val.green-status {
-            color: #5bc278;
-            font-weight: 400;
-        }
-
-        /* مكان رفع صورة ميزة وحفظها تلقائياً */
-        .meeza-row {
-            width: 100%;
-            display: flex;
-            justify-content: flex-start;
-            align-items: center;
-            margin-top: auto;
-            padding-top: 4px;
-            direction: ltr;
-        }
-
-        .meeza-upload-box {
-            width: 78px;
-            height: 36px;
-            border: 1.5px dashed #7a49a5;
-            border-radius: 7px;
-            background-color: #faf7fd;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .meeza-upload-box img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            display: none;
-        }
-
-        .meeza-upload-box.has-image {
-            border-style: solid;
-            border-color: transparent;
+            height: 46px;
             background-color: transparent;
-        }
-
-        .meeza-upload-box.has-image img {
-            display: block;
-        }
-
-        .meeza-upload-box.has-image .meeza-placeholder {
-            display: none;
-        }
-
-        .meeza-placeholder {
-            font-family: 'Noto Sans Arabic', sans-serif;
-            font-size: 11px;
-            font-weight: 600;
-            color: #592682;
-            text-align: center;
-            line-height: 1.2;
-            padding: 2px;
-        }
-
-        /* تنسيق العناصر القابلة للتعديل */
-        [contenteditable="true"] {
-            outline: none;
-            border-radius: 4px;
-            cursor: text;
-            unicode-bidi: plaintext;
-            transition: background-color 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .card-box [contenteditable="true"] {
-            font-size: 14px;
-            line-height: 1.45;
-        }
-
-        .sub-status-line[contenteditable="true"] {
-            font-size: 13px;
-            line-height: 1.45;
-        }
-
-        .amount-number[contenteditable="true"] {
-            font-size: 29px;
-        }
-
-        .currency-label[contenteditable="true"] {
-            font-size: 20px;
-        }
-
-        .rtl-input {
-            direction: rtl;
-            text-align: right;
-        }
-
-        .ltr-input {
-            direction: ltr;
-            text-align: left;
-        }
-
-        .party-details .rtl-input,
-        .party-details .ltr-input {
-            text-align: right;
-        }
-
-        .card-box .field-val {
-            text-align: left;
-        }
-
-        [contenteditable="true"]:hover {
-            background-color: rgba(255, 131, 0, 0.08);
-        }
-
-        [contenteditable="true"]:focus {
-            background-color: rgba(255, 131, 0, 0.14);
-            box-shadow: 0 0 0 1.5px #ff8300;
-            padding: 1px 5px;
-        }
-
-        /* ================= 5. فوتر زر المشاركة ================= */
-        .footer-bar {
-            width: 100%;
-            height: 74px;
-            background-color: #ffffff;
-            padding: 10px 18px 14px 18px;
-            display: flex;
-            align-items: center;
-            flex-shrink: 0;
-        }
-
-        .btn-share-main {
-            width: 100%;
-            height: 48px;
-            background-color: #ff8300;
-            color: #111111;
-            border: none;
-            border-radius: 14px;
-            font-family: 'Noto Sans Arabic', 'Roboto', sans-serif;
-            font-size: 16.5px;
-            font-weight: 500;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-        }
-
-        .btn-share-main:active {
-            background-color: #e67500;
-        }
-
-        .share-icon-left {
-            position: absolute;
-            left: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-
-        /* ================= 6. التلات أزرار السفلية تحت كلمة مشاركة ================= */
-        .android-nav {
-            height: 54px;
-            width: 100%;
-            background-color: #ffffff;
             display: flex;
             justify-content: space-around;
             align-items: center;
-            padding: 0 36px;
-            flex-shrink: 0;
-            direction: ltr;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-
-        .nav-item {
-            width: 44px;
-            height: 44px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 0.9;
-            user-select: none;
-            -webkit-user-select: none;
-            cursor: pointer;
-            transition: transform 0.12s ease, opacity 0.12s ease;
-        }
-        
-        .nav-item:active {
-            transform: scale(0.8);
-            opacity: 0.4;
-        }
-
-        /* ================= 7. نافذة الإعدادات الشبكية المربعة ================= */
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.8);
             z-index: 9999;
+            pointer-events: none;
+        }
+        .main-nav-container .nav-item {
+            width: 34px;
+            height: 34px;
+            display: flex;
             justify-content: center;
             align-items: center;
-            padding: 14px;
-            direction: rtl;
+            pointer-events: auto;
         }
-
-        .modal-overlay.open {
-            display: flex;
-        }
-
-        .modal-card {
-            width: 100%;
-            max-width: 430px;
-            max-height: 90vh;
-            overflow-y: auto;
-            background: #ffffff;
-            border-radius: 20px;
-            padding: 18px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-            font-family: 'Noto Sans Arabic', sans-serif;
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-bottom: 10px;
-            margin-bottom: 12px;
-            border-bottom: 2px solid #ff8300;
-        }
-
-        .modal-header h3 {
-            font-size: 17.5px;
-            font-weight: 700;
-            color: #1a1a1a;
-        }
-
-        .modal-close-x {
-            background: #f2f2f2;
-            border: none;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            font-size: 15px;
-            cursor: pointer;
-            color: #333;
-        }
-
-        .cfg-grid-main {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-        }
-
-        .cfg-tile {
-            background: #f8f9fb;
-            border: 1px solid #e3e5ec;
-            border-radius: 14px;
-            padding: 11px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
-        .cfg-tile.full-span {
-            grid-column: 1 / -1;
-        }
-
-        .cfg-tile-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .cfg-title {
-            font-size: 14.5px;
-            font-weight: 700;
-            color: #222222;
-            line-height: 1.35;
-        }
-
-        .cfg-sub {
-            font-size: 12.5px;
-            color: #777777;
-            line-height: 1.35;
-        }
-
-        .cfg-mini-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-        }
-
-        .cfg-field label {
-            display: block;
-            font-size: 12.5px;
-            color: #666666;
-            margin-bottom: 3px;
-        }
-
-        .cfg-field input,
-        .cfg-field select {
-            width: 100%;
-            padding: 7px 9px;
-            border: 1px solid #cccccc;
-            border-radius: 8px;
-            font-family: 'Noto Sans Arabic', 'Roboto', sans-serif;
-            font-size: 15px;
-            background: #ffffff;
-            color: #111111;
-        }
-
-        .manual-override-box {
-            display: none;
-            margin-top: 2px;
-        }
-
-        .manual-override-box.show {
-            display: block;
-        }
-
-        .cfg-check {
-            width: 18px;
-            height: 18px;
-            accent-color: #ff8300;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-
-        .modal-actions {
-            display: flex;
-            gap: 10px;
-            margin-top: 14px;
-        }
-
-        .btn-ok {
-            flex: 2;
-            height: 44px;
-            background: #ff8300;
-            color: #ffffff;
-            border: none;
-            border-radius: 12px;
-            font-family: 'Noto Sans Arabic', sans-serif;
+        .main-nav-container .nav-item i {
             font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
+            color: white;
+            transition: opacity 0.2s;
+        }
+        .main-nav-container .nav-item i:active {
+            opacity: 0.5;
         }
 
-        .btn-cancel {
+        /* معرض الصور */
+        .gallery-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 10000; display: none; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+        .gallery-container { width: 95%; max-width: 500px; height: 85%; background: white; border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; direction: rtl; }
+        .gallery-header { padding: 12px; background: #f5f5f5; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; gap: 8px; }
+        .gallery-header h3 { margin: 0; font-size: 16px; }
+        .close-gallery { background: none; border: none; font-size: 28px; cursor: pointer; }
+        .gallery-actions { display: flex; gap: 8px; align-items: center; }
+        .gallery-add-btn { background: #008069; color: white; border: none; padding: 8px 16px; border-radius: 30px; cursor: pointer; font-size: 14px; }
+        .gallery-delete-all-btn { background: #dc3545; color: white; border: none; padding: 8px 16px; border-radius: 30px; cursor: pointer; font-size: 14px; }
+        .gallery-status { font-size: 12px; color: #666; margin-right: 8px; }
+        .gallery-grid {
             flex: 1;
-            height: 44px;
-            background: #eaeaea;
-            color: #333333;
-            border: none;
+            overflow-y: auto;
+            padding: 12px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            align-content: start;
+        }
+        .gallery-item {
+            position: relative;
+            aspect-ratio: 9/16;
             border-radius: 12px;
-            font-family: 'Noto Sans Arabic', sans-serif;
-            font-size: 15px;
-            font-weight: 600;
+            overflow: hidden;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
             cursor: pointer;
+            background: #f0f0f0;
+            transition: border 0.2s;
+        }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .gallery-item.active { border-color: #008069; }
+        .gallery-item .delete-btn {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 5;
+            pointer-events: auto;
+        }
+
+        /* تخصيص الأيقونات (TikTok) */
+        #tiktokSettings {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #f0f2f5;
+            z-index: 5001;
+            display: none;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        .tiktok-header {
+            background: #000000;
+            color: white;
+            padding: 45px 20px 15px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .tiktok-body {
+            padding: 15px;
+            flex: 1;
+            overflow-y: auto;
+        }
+        .tiktok-card {
+            background: white;
+            border-radius: 12px;
+            padding: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .tiktok-card .app-preview {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        .tiktok-card .app-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .tiktok-card .app-info {
+            flex: 1;
+            min-width: 120px;
+        }
+        .tiktok-card .app-info input {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 8px;
+            font-family: 'Cairo', sans-serif;
+            margin-top: 4px;
+        }
+        .tiktok-card .file-upload-btn {
+            background: #e0e0e0;
+            border: none;
+            border-radius: 8px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+        .tiktok-reset-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 16px;
         }
     </style>
 </head>
 <body>
+<div class="phone-frame" id="phoneFrame">
+    <div id="bgLayer"></div>
+    <div id="dimOverlay"></div>
 
-<div class="screen">
-    <!-- 1. شريط الحالة العلوي -->
     <div class="status-bar">
-        <div class="status-left">
-            <div class="battery-wrap">
-                <div class="battery-pill">
-                    <div class="battery-fill" id="batteryFill"></div>
-                    <span class="ltr-input" id="batteryVal" contenteditable="true" spellcheck="false">72</span>
-                </div>
-                <div class="battery-cap"></div>
-            </div>
-
-            <!-- الشبكتين -->
-            <div class="sim-signals">
-                <svg width="14" height="12" viewBox="0 0 14 12" fill="none">
-                    <rect x="0.8" y="8.5" width="2" height="2.7" rx="0.5" fill="#111111"/>
-                    <rect x="4.2" y="6.2" width="2" height="5" rx="0.5" fill="#111111"/>
-                    <rect x="7.6" y="3.8" width="2" height="7.4" rx="0.5" fill="#111111"/>
-                    <rect x="11" y="1.4" width="2" height="9.8" rx="0.5" fill="#111111"/>
-                </svg>
-                <svg width="14" height="12" viewBox="0 0 14 12" fill="none">
-                    <rect x="0.8" y="8.5" width="2" height="2.7" rx="0.5" fill="#111111"/>
-                    <rect x="4.2" y="6.2" width="2" height="5" rx="0.5" fill="#111111"/>
-                    <rect x="7.6" y="3.8" width="2" height="7.4" rx="0.5" fill="#111111"/>
-                    <rect x="11" y="1.4" width="2" height="9.8" rx="0.5" fill="#111111"/>
-                </svg>
-            </div>
-
-            <span class="net-type ltr-input" id="netTypeVal" contenteditable="true" spellcheck="false">4.5G</span>
-
-            <div class="net-speed">
-                <span class="ltr-input" id="netSpeedVal" contenteditable="true" spellcheck="false">000</span>
-                <span class="ltr-input" id="netUnitVal" contenteditable="true" spellcheck="false">KB/S</span>
-            </div>
+        <div class="status-left"><div class="editable-time" id="clockTime" contenteditable="true">١٢:٥٩</div></div>
+        <div class="status-right">
+            <div class="network-speed"><span id="speedVal" contenteditable="true">1.5</span><span id="speedUnit">M/s</span></div>
+            <div class="signal-container"><span class="network-type" contenteditable="true">5G</span><i class="fas fa-signal signal-icon"></i></div>
+            <div class="battery-container"><div class="battery-level" id="batLevel" style="width: 90%;"></div><div class="battery-percentage" id="batText" contenteditable="true">90</div></div>
         </div>
-
-        <div class="clock-val ltr-input" id="statusClockVal" contenteditable="true" spellcheck="false">12:47</div>
+    </div>
+    <div class="phone-content">
+        <div class="google-widget"><img src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg" alt="Google" class="google-logo"><div class="google-search-text">بحث...</div><div class="google-icons"><i class="fas fa-microphone"></i><i class="fas fa-camera"></i></div></div>
+        <div class="main-widget-row"><div class="big-clock-box"><div class="widget-big-time" id="widgetClock">١٢:٥٩</div></div><div class="weather-box"><span id="tempText">٢٤°م</span><i id="weatherIcon" class="fas fa-cloud-sun weather-icon"></i><span id="dateDisplay">الأربعاء ٢٤ مايو</span></div></div>
+        <div class="app-grid">
+            <div class="app-item" id="waAppBtn"><div class="icon-box" style="background: #25D366;"><i class="fab fa-whatsapp" style="color:white"></i></div><div class="app-name">واتساب</div></div>
+            <div class="app-item" id="fbAppBtn"><div class="icon-box" style="background: #1877F2;"><i class="fab fa-facebook" style="color:white"></i></div><div class="app-name">فيسبوك</div></div>
+            <div class="app-item" id="telegramBtn"><div class="icon-box" style="background: #0088cc;"><i class="fab fa-telegram" style="color:white"></i></div><div class="app-name">تيليجرام</div></div>
+            <div class="app-item" id="youtubeApp"><div class="icon-box" style="background: #f00;"><i class="fab fa-youtube" style="color:white"></i></div><div class="app-name">YouTube</div></div>
+            <div class="app-item" id="googleAppBtn"><div class="icon-box" style="background: #fff;"><img src="https://cdn-icons-png.flaticon.com/512/2991/2991148.png" width="35" alt="Google"></div><div class="app-name">جوجل</div></div>
+            <div class="app-item"><div class="icon-box" style="background: #000;"><i class="fab fa-tiktok" style="color:white"></i></div><div class="app-name">TikTok</div></div>
+            <div class="app-item" id="instagramBtn"><div class="icon-box" style="background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);"><i class="fab fa-instagram" style="color:white"></i></div><div class="app-name">Instagram</div></div>
+            <div class="app-item" id="phoneBtn"><div class="icon-box" style="background: #4caf50;"><i class="fas fa-phone" style="color:white"></i></div><div class="app-name">الهاتف</div></div>
+        </div>
     </div>
 
-    <!-- 2. الهيدر الأسود -->
-    <header class="app-header">
-        <span class="header-title rtl-input" id="headerTitleVal">تفاصيل العملية</span>
-
-        <div class="back-btn" id="randomTriggerBtn" title="توليد بيانات عشوائية">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-        </div>
-    </header>
-
-    <!-- 3. جسم الصفحة الأبيض -->
-    <main class="main-sheet">
-        <!-- دائرة الصح الخضراء: ضغطة واحدة لفتح الإعدادات -->
-        <div class="success-badge" id="successBadgeBtn" title="اضغط لفتح إعدادات التوليد">
-            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-        </div>
-
-        <!-- المبلغ -->
-        <div class="amount-row">
-            <span class="amount-number ltr-input" id="amountVal" contenteditable="true" spellcheck="false">6.0</span>
-            <span class="currency-label rtl-input" id="currencyVal" contenteditable="true" spellcheck="false">جنيه</span>
-            <span class="info-circle" aria-hidden="true">i</span>
-        </div>
-
-        <!-- السطر الفرعي -->
-        <div class="sub-status-line rtl-input" id="subStatusVal" contenteditable="true" spellcheck="false">عملية تحويل أموال تمت عمليه الدفع بنجاح</div>
-
-        <!-- البطاقة الأولى: من / إلى -->
-        <div class="card-box">
-            <div class="card-row party-block">
-                <span class="party-label">من</span>
-                <div class="party-details">
-                    <div class="ltr-input" id="senderNameVal" contenteditable="true" spellcheck="false">kirols kamal gorgy abdelmalak</div>
-                    <div class="ltr-input" id="senderPhoneVal" contenteditable="true" spellcheck="false">01207212685</div>
-                </div>
-            </div>
-            <div class="card-row party-block">
-                <span class="party-label">إلى</span>
-                <div class="party-details">
-                    <div class="ltr-input" id="receiverNameVal" contenteditable="true" spellcheck="false">Kerolous K G***** A*********</div>
-                    <div class="ltr-input" id="receiverPhoneVal" contenteditable="true" spellcheck="false">01036032899</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- البطاقة الثانية: تفاصيل العملية -->
-        <div class="card-box">
-            <div class="card-row">
-                <span class="field-label">حالة العملية</span>
-                <span class="field-val ar-text green-status rtl-input" id="txnStatusVal" contenteditable="true" spellcheck="false">ناجحة</span>
-            </div>
-            <div class="card-row">
-                <span class="field-label">نوع العملية</span>
-                <span class="field-val ar-text rtl-input" id="txnTypeVal" contenteditable="true" spellcheck="false">عملية تحويل أموال</span>
-            </div>
-            <div class="card-row">
-                <span class="field-label">التاريخ</span>
-                <span class="field-val ar-text rtl-input" id="txnDateVal" contenteditable="true" spellcheck="false">29 نوفمبر 2026</span>
-            </div>
-            <div class="card-row">
-                <span class="field-label">الوقت</span>
-                <span class="field-val ltr-input" id="txnTimeVal" contenteditable="true" spellcheck="false">20:37:05</span>
-            </div>
-            <div class="card-row">
-                <span class="field-label">رقم العملية</span>
-                <span class="field-val ltr-input" id="txnIdVal" contenteditable="true" spellcheck="false">25000363914342</span>
-            </div>
-        </div>
-
-        <!-- مكان رفع صورة ميزة وحفظها تلقائياً -->
-        <div class="meeza-row">
-            <div class="meeza-upload-box" id="meezaUploadBox" title="اضغط لاختيار صورة ميزة">
-                <span class="meeza-placeholder">اختر صورة</span>
-                <img id="meezaPreviewImg" src="" alt="ميزة">
-            </div>
-            <input type="file" id="meezaFileInput" accept="image/*" style="display: none;">
-        </div>
-    </main>
-
-    <!-- 4. فوتر زر المشاركة -->
-    <div class="footer-bar">
-        <button class="btn-share-main" type="button">
-            <span class="share-icon-left" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="18" cy="5" r="3"></circle>
-                    <circle cx="6" cy="12" r="3"></circle>
-                    <circle cx="18" cy="19" r="3"></circle>
-                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-                </svg>
-            </span>
-            <span class="rtl-input" id="shareLabelVal" contenteditable="true" spellcheck="false">مشاركة</span>
-        </button>
+    <!-- شريط التنقل السفلي - 3 أزرار جديدة -->
+    <div class="main-nav-container" id="mainNavContainer">
+        <div class="nav-item"><i class="fas fa-chevron-right"></i></div>
+        <div class="nav-item"><i class="far fa-circle"></i></div>
+        <div class="nav-item"><i class="far fa-square"></i></div>
     </div>
 
-    <!-- 5. التلات أزرار السفلية تحت كلمة مشاركة -->
-    <div class="android-nav" aria-hidden="true">
-        <div class="nav-item">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round">
-                <line x1="4" y1="6.5" x2="20" y2="6.5"></line>
-                <line x1="4" y1="12" x2="20" y2="12"></line>
-                <line x1="4" y1="17.5" x2="20" y2="17.5"></line>
-            </svg>
+    <div class="ussd-box" id="ussdBox">
+        <div class="ussd-body"><div>تم تحويل <span class="editable" contenteditable="true" id="amount" oninput="saveAllData()">50</span> جنيه لرقم <span class="editable" contenteditable="true" id="phone-num" oninput="saveAllData()">01011643909</span></div><div>مصاريف الخدمة <span class="editable" contenteditable="true" id="fees" oninput="saveAllData()">1</span> جنيه . اطلب #9*</div><div>و اشحن</div><div>0:مزيد</div></div>
+        <input type="text" class="ussd-input" id="ussdMsgInput" placeholder="" oninput="saveAllData()">
+        <div class="ussd-actions"><button class="u-btn u-cancel" id="btnCancel">إلغاء</button><button class="u-btn u-send" id="btnSend">إرسال</button></div>
+    </div>
+    <div id="waControl">
+        <div class="wa-header"><i class="fas fa-arrow-right" onclick="closeWA()" style="cursor:pointer;"></i> الإعدادات المتطورة</div>
+        <div class="wa-body">
+            <div class="wa-card">
+                <label style="font-size:12px">الأرقام (رقم في كل سطر):</label><textarea id="waNumbers" class="wa-input" style="height:100px" oninput="checkDuplicates(); saveAllData()"></textarea>
+                <div id="duplicateAlert" class="duplicateAlert"><button class="clean-btn" onclick="removeDuplicates()">حذف المكرر</button><div id="duplicateText">يوجد أرقام مكررة!</div></div>
+                <div style="display:flex; gap:5px; margin-top:10px"><input type="date" id="dateFrom" class="wa-input" value="2025-12-05" onchange="saveAllData()"><input type="date" id="dateTo" class="wa-input" value="2026-01-11" onchange="saveAllData()"></div>
+                <div class="toggle-switch"><label>المبلغ العشوائي (تفعيل/إلغاء)</label><label class="switch"><input type="checkbox" id="randomAmountToggle" onchange="amountMode = this.checked ? 'random' : 'fixed'; syncAmountUI(); saveAllData();"><span class="slider"></span></label></div>
+                <div id="fixedAmountDiv"><input type="number" id="fixedTransferAmount" class="wa-input" placeholder="المبلغ الثابت" value="200" onchange="saveAllData()"></div>
+                <div id="randomAmountDiv" style="display:none;"><div class="random-range"><input type="number" id="minRandomAmount" class="wa-input" placeholder="الحد الأدنى" value="501" onchange="saveAllData()"><input type="number" id="maxRandomAmount" class="wa-input" placeholder="الحد الأقصى" value="576" onchange="saveAllData()"></div></div>
+                <label style="display:flex; align-items:center; gap:10px; margin-top:10px; color:#008069; font-weight:bold"><input type="checkbox" id="showDateUnderWeather" onchange="saveAllData()"> عرض التاريخ تحت الطقس</label>
+                <input type="number" id="fixedFees" class="wa-input" placeholder="رسوم ثابتة" value="3" onchange="saveAllData()">
+                <label style="display:flex; align-items:center; gap:10px; margin-top:10px; color:#008069; font-weight:bold"><input type="checkbox" id="dateType" onchange="saveAllData()"> تاريخ نصي (الأربعاء...)</label>
+                <div class="toggle-switch" style="margin-top:12px;">
+                    <label>تثبيت الوقت والتاريخ</label>
+                    <label class="switch"><input type="checkbox" id="customOverlayToggle" onchange="customOverlayEnabled = this.checked; document.getElementById('customOverlayInputs').style.display = customOverlayEnabled ? 'block' : 'none'; if(customOverlayEnabled){ customTimeValue = document.getElementById('customTimeInput').value; customDateValue = document.getElementById('customDateInput').value; } saveAllData();"><span class="slider"></span></label>
+                </div>
+                <div id="customOverlayInputs" style="display:none; margin-top:8px;">
+                    <label style="font-size:12px; font-weight:bold;">الساعة الثابتة:</label>
+                    <input type="time" id="customTimeInput" class="wa-input" value="12:00" onchange="customTimeValue = this.value; saveAllData()">
+                    <label style="font-size:12px; font-weight:bold; margin-top:8px; display:block;">التاريخ الثابت:</label>
+                    <input type="date" id="customDateInput" class="wa-input" value="2026-01-01" onchange="customDateValue = this.value; saveAllData()">
+                </div>
+                <button class="wa-save-btn" onclick="saveWA()">حفظ الإعدادات</button>
+                <div id="waCounter" style="text-align:center; margin-top:10px;">الأرقام المتبقية: 0</div>
+            </div>
         </div>
-        <div class="nav-item">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2">
-                <circle cx="12" cy="12" r="8.5"></circle>
-            </svg>
-        </div>
-        <div class="nav-item">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.1" stroke-linejoin="round">
-                <polygon points="18 5 6 12 18 19 18 5"></polygon>
-            </svg>
-        </div>
+    </div>
+
+    <div id="tiktokSettings">
+        <div class="tiktok-header"><i class="fas fa-arrow-right" onclick="closeTikTokSettings()" style="cursor:pointer;"></i> تخصيص الأيقونات</div>
+        <div class="tiktok-body" id="tiktokBody"></div>
     </div>
 </div>
 
-<!-- ================= نافذة إعدادات التوليد العشوائي ================= -->
-<div class="modal-overlay" id="randomModal">
-    <div class="modal-card">
-        <div class="modal-header">
-            <h3>إعدادات التوليد العشوائي</h3>
-            <button type="button" class="modal-close-x" id="closeModalX">✕</button>
+<!-- نافذة المعرض -->
+<div id="galleryModal" class="gallery-modal">
+    <div class="gallery-container">
+        <div class="gallery-header">
+            <h3>📸 معرض الخلفيات</h3>
+            <button class="close-gallery" id="closeGalleryBtn">&times;</button>
+            <div class="gallery-actions">
+                <button class="gallery-add-btn" id="addImageBtn">➕ إضافة</button>
+                <button class="gallery-delete-all-btn" id="deleteAllBtn">🗑️ حذف الكل</button>
+                <span id="galleryStatus" class="gallery-status"></span>
+            </div>
+            <input type="file" id="fileInput" accept="image/*" style="display:none" multiple>
         </div>
-
-        <div class="cfg-grid-main">
-            <!-- 1. التاريخ -->
-            <div class="cfg-tile full-span">
-                <div class="cfg-tile-top">
-                    <div>
-                        <div class="cfg-title">التاريخ</div>
-                        <div class="cfg-sub">اختيار عشوائي بين فترتين أو إدخال يدوي</div>
-                    </div>
-                    <input type="checkbox" class="cfg-check" id="optRandomDate" checked>
-                </div>
-                <div class="cfg-mini-row">
-                    <div class="cfg-field">
-                        <label>من تاريخ</label>
-                        <input type="date" id="optDateFrom">
-                    </div>
-                    <div class="cfg-field">
-                        <label>إلى تاريخ</label>
-                        <input type="date" id="optDateTo">
-                    </div>
-                </div>
-                <div class="cfg-field manual-override-box" id="manualDateBox">
-                    <label>قيمة التاريخ اليدوية</label>
-                    <input type="text" id="manualDateVal" placeholder="مثال: 29 نوفمبر 2026">
-                </div>
-            </div>
-
-            <!-- 2. رقم المعاملة -->
-            <div class="cfg-tile">
-                <div class="cfg-tile-top">
-                    <div>
-                        <div class="cfg-title">رقم المعاملة</div>
-                        <div class="cfg-sub">تثبيت 25000363 + آخر 6 أرقام</div>
-                    </div>
-                    <input type="checkbox" class="cfg-check" id="optRandomTxn" checked>
-                </div>
-                <div class="cfg-field manual-override-box" id="manualTxnBox">
-                    <label>إدخال يدوي</label>
-                    <input type="text" id="manualTxnVal" placeholder="25000363123456">
-                </div>
-            </div>
-
-            <!-- 3. الساعة -->
-            <div class="cfg-tile">
-                <div class="cfg-tile-top">
-                    <div>
-                        <div class="cfg-title">الساعة (12 ساعة)</div>
-                        <div class="cfg-sub">تتغير فوق وتحت معاً</div>
-                    </div>
-                    <input type="checkbox" class="cfg-check" id="optRandomTime" checked>
-                </div>
-                <div class="cfg-field manual-override-box" id="manualTimeBox">
-                    <label>إدخال يدوي (ساعة:دقيقة)</label>
-                    <input type="text" id="manualTimeVal" placeholder="12:47">
-                </div>
-            </div>
-
-            <!-- 4. المبلغ -->
-            <div class="cfg-tile full-span">
-                <div class="cfg-tile-top">
-                    <div>
-                        <div class="cfg-title">المبلغ (جنيه)</div>
-                        <div class="cfg-sub">نطاق عشوائي بين رقمين أو إدخال يدوي</div>
-                    </div>
-                    <input type="checkbox" class="cfg-check" id="optRandomAmount" checked>
-                </div>
-                <div class="cfg-mini-row">
-                    <div class="cfg-field">
-                        <label>من مبلغ</label>
-                        <input type="number" id="optAmountMin" value="100">
-                    </div>
-                    <div class="cfg-field">
-                        <label>إلى مبلغ</label>
-                        <input type="number" id="optAmountMax" value="500">
-                    </div>
-                </div>
-                <div class="cfg-field manual-override-box" id="manualAmountBox">
-                    <label>مبلغ ثابت يدوي</label>
-                    <input type="text" id="manualAmountVal" placeholder="مثال: 500">
-                </div>
-            </div>
-
-            <!-- 5. رقم الهاتف 012 -->
-            <div class="cfg-tile">
-                <div class="cfg-tile-top">
-                    <div>
-                        <div class="cfg-title">رقم الهاتف 012</div>
-                        <div class="cfg-sub">11 رقم يبدأ بـ 012</div>
-                    </div>
-                    <input type="checkbox" class="cfg-check" id="optRandomPhone" checked>
-                </div>
-                <div class="cfg-field manual-override-box" id="manualPhoneBox">
-                    <label>رقم يدوي</label>
-                    <input type="text" id="manualPhoneVal" placeholder="012xxxxxxxx">
-                </div>
-            </div>
-
-            <!-- 6. البطارية والشبكة -->
-            <div class="cfg-tile">
-                <div class="cfg-tile-top">
-                    <div>
-                        <div class="cfg-title">البطارية والشبكة</div>
-                        <div class="cfg-sub">نسبة البطارية، 4G/4.5G/5G، KB/MB</div>
-                    </div>
-                    <input type="checkbox" class="cfg-check" id="optRandomStatus" checked>
-                </div>
-                <div class="cfg-field manual-override-box" id="manualStatusBox">
-                    <label>البطارية اليدوية (%)</label>
-                    <input type="number" id="manualBattVal" min="1" max="100" placeholder="72">
-                </div>
-            </div>
-
-            <!-- 7. الاسم العشوائي -->
-            <div class="cfg-tile full-span">
-                <div class="cfg-tile-top">
-                    <div>
-                        <div class="cfg-title">الاسم</div>
-                        <div class="cfg-sub">أسماء مصرية واقعية متماسكة أو إدخال يدوي</div>
-                    </div>
-                    <input type="checkbox" class="cfg-check" id="optRandomName" checked>
-                </div>
-                <div class="cfg-mini-row">
-                    <div class="cfg-field">
-                        <label>لغة الاسم</label>
-                        <select id="optNameLang">
-                            <option value="ar">عربي</option>
-                            <option value="en">إنجليزي</option>
-                            <option value="mix">متنوع (عربي / إنجليزي)</option>
-                        </select>
-                    </div>
-                    <div class="cfg-field">
-                        <label>طول الاسم</label>
-                        <select id="optNameParts">
-                            <option value="3">ثلاثي</option>
-                            <option value="4">رباعي</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="cfg-field manual-override-box" id="manualNameBox">
-                    <label>الاسم اليدوي</label>
-                    <input type="text" id="manualNameVal" placeholder="اكتب الاسم هنا">
-                </div>
-            </div>
-        </div>
-
-        <div class="modal-actions">
-            <button type="button" class="btn-ok" id="saveSettingsBtn">OK وحفظ الإعدادات</button>
-            <button type="button" class="btn-cancel" id="cancelSettingsBtn">إلغاء</button>
+        <div class="gallery-grid" id="galleryGrid">
+            <div class="gallery-empty" style="grid-column:span 3;text-align:center;padding:20px;">لا توجد صور، أضف صوراً من جهازك</div>
         </div>
     </div>
 </div>
 
 <script>
-(function () {
-    const MEEZA_STORAGE_KEY = 'saved_meeza_logo_v1';
-    const CFG_STORAGE_KEY = 'receipt_random_cfg_v4';
-    const DATA_STORAGE_KEY = 'receipt_saved_fields_v4';
-
-    const DEFAULT_CFG = {
-        randomDate: true,
-        dateFrom: '2026-11-01',
-        dateTo: '2026-12-01',
-        manualDate: '',
-        randomTxn: true,
-        manualTxn: '',
-        randomTime: true,
-        manualTime: '',
-        randomAmount: true,
-        amountMin: 100,
-        amountMax: 500,
-        manualAmount: '',
-        randomPhone: true,
-        manualPhone: '',
-        randomName: true,
-        nameLang: 'ar',
-        nameParts: '3',
-        manualName: '',
-        randomStatus: true,
-        manualBatt: ''
-    };
-
-    let currentCfg = Object.assign({}, DEFAULT_CFG);
-    let memoryStore = {
-        cfg: null,
-        data: null,
-        meeza: null
-    };
-
-    const NAME_POOLS = {
-        muslim_ar: {
-            first: [
-                'محمد', 'أحمد', 'محمود', 'مصطفى', 'عمر', 'يوسف', 'إبراهيم', 'خالد',
-                'طارق', 'كريم', 'حسن', 'حسين', 'عمرو', 'إسلام', 'هشام', 'وليد',
-                'زياد', 'مروان', 'علاء', 'سيف', 'آدم', 'حمزة', 'أدهم', 'ياسين',
-                'تامر', 'رامي', 'شريف', 'أيمن', 'حازم', 'نبيل', 'عادل', 'سالم'
-            ],
-            rest: [
-                'محمد', 'أحمد', 'محمود', 'علي', 'حسن', 'إبراهيم', 'سعيد', 'عبد الله',
-                'عبد الرحمن', 'مصطفى', 'السيد', 'عثمان', 'كمال', 'صلاح', 'جمال', 'فاروق',
-                'حسين', 'عمر', 'يوسف', 'خالد', 'طارق', 'عبد العزيز', 'فهمي', 'حلمي',
-                'منصور', 'جلال', 'عاطف', 'رشاد', 'سليمان', 'رفاعي', 'متولي', 'بسيوني'
-            ]
-        },
-        christian_ar: {
-            first: [
-                'مينا', 'كيرلس', 'بيشوي', 'جرجس', 'فادي', 'بيتر', 'أبانوب', 'مارك',
-                'ملاك', 'رمزي', 'مايكل', 'تامر', 'هاني', 'سامح', 'رفعت', 'نادر',
-                'عماد', 'أشرف', 'مجدي', 'هيثم', 'شادي', 'كرولس', 'موسي', 'عزيز',
-                'أيمن', 'رامي', 'باسم', 'شريف', 'وليد', 'أندرو', 'ديفيد', 'جورج'
-            ],
-            rest: [
-                'ميلاد', 'جمال', 'جرجس', 'كمال', 'عادل', 'فوزي', 'سمير', 'ناجي',
-                'صبحي', 'مكرم', 'بشري', 'حنا', 'رزق', 'فؤاد', 'لبيب', 'عزيز',
-                'ملاك', 'رفعت', 'نادر', 'منير', 'شاكر', 'صليب', 'حبيب', 'وهيب',
-                'أنطون', 'ثابت', 'حليم', 'سعد', 'جوده', 'مخائيل', 'بطرس', 'يعقوب'
-            ]
-        },
-        muslim_en: {
-            first: [
-                'Mohamed', 'Ahmed', 'Mahmoud', 'Mostafa', 'Omar', 'Youssef', 'Ibrahim', 'Khaled',
-                'Tarek', 'Karim', 'Hassan', 'Amr', 'Hisham', 'Waleed', 'Ziad', 'Marwan',
-                'Alaa', 'Seif', 'Adam', 'Hamza', 'Adham', 'Yassin', 'Sherif', 'Hazem'
-            ],
-            rest: [
-                'Mohamed', 'Ahmed', 'Mahmoud', 'Ali', 'Hassan', 'Ibrahim', 'Saeed', 'Abdullah',
-                'Abdelrahman', 'Mostafa', 'Elsayed', 'Osman', 'Kamal', 'Salah', 'Gamal', 'Farouk',
-                'Hussein', 'Omar', 'Youssef', 'Khaled', 'Tarek', 'Mansour', 'Galal', 'Atef'
-            ]
-        },
-        christian_en: {
-            first: [
-                'Mina', 'Kirols', 'Bishoy', 'Gerges', 'Fady', 'Peter', 'Abanoub', 'Mark',
-                'Malak', 'Ramzy', 'Michael', 'Hany', 'Sameh', 'Nader', 'Emad', 'Ashraf',
-                'Magdy', 'Haytham', 'Shady', 'Bassem', 'Andrew', 'David', 'George', 'Ramy'
-            ],
-            rest: [
-                'Milad', 'Gamal', 'Gerges', 'Kamal', 'Adel', 'Fawzy', 'Samir', 'Nagy',
-                'Sobhy', 'Makram', 'Boshra', 'Hanna', 'Rezk', 'Fouad', 'Labib', 'Aziz',
-                'Malak', 'Refaat', 'Nader', 'Monir', 'Shaker', 'Habib', 'Anton', 'Botros'
-            ]
-        }
-    };
-
-    const ARABIC_MONTHS = [
-        'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
-        'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
-    ];
-
-    const FIELD_IDS = [
-        'batteryVal', 'netTypeVal', 'netSpeedVal', 'netUnitVal',
-        'statusClockVal', 'amountVal', 'currencyVal',
-        'subStatusVal', 'senderNameVal', 'senderPhoneVal',
-        'receiverNameVal', 'receiverPhoneVal', 'txnStatusVal',
-        'txnTypeVal', 'txnDateVal', 'txnTimeVal', 'txnIdVal', 'shareLabelVal'
-    ];
-
-    function byId(id) {
-        return document.getElementById(id);
-    }
-
-    function readStorage(key) {
-        try {
-            if (window.localStorage) {
-                const v = window.localStorage.getItem(key);
-                if (v !== null) return v;
+    const toAr = (n) => n.toString().replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+    const toEn = (str) => str.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+    function removeZeroFromClock() {
+        document.querySelectorAll(".editable-time, .widget-big-time").forEach(el => {
+            let timeStr = el.innerText.trim();
+            if (timeStr.includes(':')) {
+                let [h, m] = timeStr.split(':');
+                let hEn = toEn(h);
+                if (hEn.startsWith('0') && hEn.length > 1) hEn = parseInt(hEn,10).toString();
+                h = toAr(hEn);
+                el.innerText = h + ':' + m;
             }
-        } catch (e) {}
-        return null;
+        });
     }
 
-    function writeStorage(key, val) {
-        try {
-            if (window.localStorage) {
-                window.localStorage.setItem(key, val);
-            }
-        } catch (e) {}
-    }
+    const bgLayer = document.getElementById('bgLayer');
+    const phoneFrame = document.getElementById('phoneFrame');
+    let list = [];
+    let fixedFees = 3;
+    let fixedTransfer = 200;
+    let amountMode = "fixed";
+    let minRandom = 501;
+    let maxRandom = 576;
+    let showDateUnderWeather = true;
+    let dateFrom = "2025-12-05";
+    let dateTo = "2026-01-11";
+    let dateTypeChecked = true;
+    let customOverlayEnabled = false;
+    let customTimeValue = "12:00";
+    let customDateValue = "2026-01-01";
+    let navHidden = false;
 
-    function pick(arr) {
-        return arr[Math.floor(Math.random() * arr.length)];
-    }
-
-    function randInt(min, max) {
-        const lo = Math.ceil(Math.min(min, max));
-        const hi = Math.floor(Math.max(min, max));
-        return Math.floor(Math.random() * (hi - lo + 1)) + lo;
-    }
-
-    function updateBatteryBar(val) {
-        const num = Math.max(1, Math.min(100, parseInt(val, 10) || 72));
-        const bEl = byId('batteryVal');
-        const fEl = byId('batteryFill');
-        if (bEl && document.activeElement !== bEl) {
-            bEl.textContent = String(num);
-        }
-        if (fEl) {
-            fEl.style.width = num + '%';
-        }
-    }
-
-    function collectSnapshot() {
-        const snap = {};
-        for (let i = 0; i < FIELD_IDS.length; i++) {
-            const id = FIELD_IDS[i];
-            const el = byId(id);
-            snap[id] = el ? el.textContent : '';
-        }
-        return snap;
-    }
-
-    function applySnapshot(data) {
-        if (!data || typeof data !== 'object') return;
-        for (let i = 0; i < FIELD_IDS.length; i++) {
-            const id = FIELD_IDS[i];
-            const el = byId(id);
-            if (el && data[id] !== undefined) {
-                el.textContent = data[id];
-            }
-        }
-        updateBatteryBar(data.batteryVal);
-    }
-
-    function persistAllFields() {
-        const snap = collectSnapshot();
-        memoryStore.data = snap;
-        writeStorage(DATA_STORAGE_KEY, JSON.stringify(snap));
-    }
-
-    function restoreSavedFields() {
-        let loaded = false;
-        const raw = readStorage(DATA_STORAGE_KEY);
-        if (raw) {
-            try {
-                const parsed = JSON.parse(raw);
-                applySnapshot(parsed);
-                memoryStore.data = parsed;
-                loaded = true;
-            } catch (e) {}
-        }
-        if (!loaded && memoryStore.data) {
-            applySnapshot(memoryStore.data);
-            loaded = true;
-        }
-        if (!loaded) {
-            const bEl = byId('batteryVal');
-            updateBatteryBar(bEl ? bEl.textContent : 72);
-        }
-    }
-
-    function loadConfig() {
-        const raw = readStorage(CFG_STORAGE_KEY);
-        if (raw) {
-            try {
-                currentCfg = Object.assign({}, DEFAULT_CFG, JSON.parse(raw));
-                memoryStore.cfg = Object.assign({}, currentCfg);
-                return;
-            } catch (e) {}
-        }
-        if (memoryStore.cfg) {
-            currentCfg = Object.assign({}, DEFAULT_CFG, memoryStore.cfg);
-        }
-    }
-
-    function persistConfig() {
-        memoryStore.cfg = Object.assign({}, currentCfg);
-        writeStorage(CFG_STORAGE_KEY, JSON.stringify(currentCfg));
-    }
-
-    function syncManualBoxesVisibility() {
-        const pairs = [
-            ['optRandomDate', 'manualDateBox'],
-            ['optRandomTxn', 'manualTxnBox'],
-            ['optRandomTime', 'manualTimeBox'],
-            ['optRandomAmount', 'manualAmountBox'],
-            ['optRandomPhone', 'manualPhoneBox'],
-            ['optRandomStatus', 'manualStatusBox'],
-            ['optRandomName', 'manualNameBox']
-        ];
-        for (let i = 0; i < pairs.length; i++) {
-            const chk = byId(pairs[i][0]);
-            const box = byId(pairs[i][1]);
-            if (chk && box) {
-                if (!chk.checked) {
-                    box.classList.add('show');
-                } else {
-                    box.classList.remove('show');
-                }
-            }
-        }
-    }
-
-    function fillModalFromConfig() {
-        byId('optRandomDate').checked = Boolean(currentCfg.randomDate);
-        byId('optDateFrom').value = currentCfg.dateFrom || '2026-11-01';
-        byId('optDateTo').value = currentCfg.dateTo || '2026-12-01';
-        byId('manualDateVal').value = currentCfg.manualDate || byId('txnDateVal').textContent.trim();
-
-        byId('optRandomTxn').checked = Boolean(currentCfg.randomTxn);
-        byId('manualTxnVal').value = currentCfg.manualTxn || byId('txnIdVal').textContent.trim();
-
-        byId('optRandomTime').checked = Boolean(currentCfg.randomTime);
-        byId('manualTimeVal').value = currentCfg.manualTime || byId('statusClockVal').textContent.trim();
-
-        byId('optRandomAmount').checked = Boolean(currentCfg.randomAmount);
-        byId('optAmountMin').value = currentCfg.amountMin !== undefined ? currentCfg.amountMin : 100;
-        byId('optAmountMax').value = currentCfg.amountMax !== undefined ? currentCfg.amountMax : 500;
-        byId('manualAmountVal').value = currentCfg.manualAmount || byId('amountVal').textContent.trim();
-
-        byId('optRandomPhone').checked = Boolean(currentCfg.randomPhone);
-        byId('manualPhoneVal').value = currentCfg.manualPhone || byId('senderPhoneVal').textContent.trim();
-
-        byId('optRandomStatus').checked = Boolean(currentCfg.randomStatus);
-        byId('manualBattVal').value = currentCfg.manualBatt || byId('batteryVal').textContent.trim();
-
-        byId('optRandomName').checked = Boolean(currentCfg.randomName);
-        byId('optNameLang').value = currentCfg.nameLang || 'ar';
-        byId('optNameParts').value = currentCfg.nameParts || '3';
-        byId('manualNameVal').value = currentCfg.manualName || byId('senderNameVal').textContent.trim();
-
-        syncManualBoxesVisibility();
-    }
-
-    function readModalToConfig() {
-        const minRaw = parseFloat(byId('optAmountMin').value);
-        const maxRaw = parseFloat(byId('optAmountMax').value);
-        currentCfg = {
-            randomDate: byId('optRandomDate').checked,
-            dateFrom: byId('optDateFrom').value || '2026-11-01',
-            dateTo: byId('optDateTo').value || '2026-12-01',
-            manualDate: byId('manualDateVal').value.trim(),
-            randomTxn: byId('optRandomTxn').checked,
-            manualTxn: byId('manualTxnVal').value.trim(),
-            randomTime: byId('optRandomTime').checked,
-            manualTime: byId('manualTimeVal').value.trim(),
-            randomAmount: byId('optRandomAmount').checked,
-            amountMin: isNaN(minRaw) ? 100 : minRaw,
-            amountMax: isNaN(maxRaw) ? 500 : maxRaw,
-            manualAmount: byId('manualAmountVal').value.trim(),
-            randomPhone: byId('optRandomPhone').checked,
-            manualPhone: byId('manualPhoneVal').value.trim(),
-            randomName: byId('optRandomName').checked,
-            nameLang: byId('optNameLang').value || 'ar',
-            nameParts: byId('optNameParts').value || '3',
-            manualName: byId('manualNameVal').value.trim(),
-            randomStatus: byId('optRandomStatus').checked,
-            manualBatt: byId('manualBattVal').value.trim()
+    function saveAllData() {
+        const data = { 
+            h: document.getElementById('clockTime').innerText, 
+            b: batText.innerText, 
+            d: document.getElementById('tempText').innerText, 
+            amount: document.getElementById('amount').innerText, 
+            phone: document.getElementById('phone-num').innerText, 
+            fees: document.getElementById('fees').innerText, 
+            ussdMsg: document.getElementById('ussdMsgInput').value, 
+            pos: ussdBox.style.bottom, 
+            list, fixedFees, fixedTransfer, amountMode, minRandom, maxRandom, 
+            showDateUnderWeather, dateFrom, dateTo, dateTypeChecked, 
+            customOverlayEnabled, customTimeValue, customDateValue,
+            navHidden: navHidden
         };
-        persistConfig();
+        localStorage.setItem('merged_miui_final', JSON.stringify(data));
     }
 
-    function onConfigChange() {
-        syncManualBoxesVisibility();
-        readModalToConfig();
+    document.querySelectorAll('.editable-time, .network-speed span, .network-type, .battery-percentage, .editable').forEach(el => {
+        el.addEventListener('input', saveAllData);
+        el.addEventListener('blur', saveAllData);
+    });
+
+    const batText = document.getElementById('batText');
+    const batLevel = document.getElementById('batLevel');
+    function updateBatteryUI(val) { val = Math.min(Math.max(val,0),100); batLevel.style.width = val+'%'; batText.innerText = val; batText.style.color = val>50?'black':(val<20?'red':'white'); saveAllData(); }
+    batText.addEventListener('input',()=>{ let v=parseInt(batText.innerText); if(!isNaN(v)) updateBatteryUI(v); });
+
+    const ussdBox = document.getElementById('ussdBox');
+    const btnCancel = document.getElementById('btnCancel');
+    const btnSend = document.getElementById('btnSend');
+    let isDraggingUssd = false;
+    btnCancel.addEventListener('mousedown', startDragUssd);
+    btnCancel.addEventListener('touchstart', startDragUssd, { passive: false });
+    window.addEventListener('mouseup', stopDragUssd);
+    window.addEventListener('touchend', stopDragUssd);
+    window.addEventListener('mousemove', onDragMove);
+    window.addEventListener('touchmove', onDragMove, { passive: false });
+    function startDragUssd(e) { isDraggingUssd = true; ussdBox.style.transition = 'none'; e.preventDefault(); }
+    function stopDragUssd() { isDraggingUssd = false; ussdBox.style.transition = 'bottom 0.1s ease-out'; saveAllData(); }
+    function onDragMove(e) { if (!isDraggingUssd) return; let clientY = e.touches ? e.touches[0].clientY : e.clientY; let phoneRect = phoneFrame.getBoundingClientRect(); let newBottom = phoneRect.bottom - clientY - 30; if (newBottom < 20) newBottom = 20; if (newBottom > phoneRect.height - ussdBox.offsetHeight + 10) newBottom = phoneRect.height - ussdBox.offsetHeight + 10; ussdBox.style.bottom = newBottom + 'px'; }
+    btnSend.onclick = (e) => { e.preventDefault(); return false; };
+    btnCancel.onclick = (e) => { e.preventDefault(); return false; };
+
+    function checkDuplicates() { const area = document.getElementById('waNumbers'); const lines = area.value.split('\n').map(l=>l.trim()).filter(l=>l!==""); const counts={}, duplicates=[]; lines.forEach(num=>{ counts[num]=(counts[num]||0)+1; }); for(let num in counts) if(counts[num]>1) duplicates.push(`${num} (مكرر ${counts[num]} مرات)`); const alertBox = document.getElementById('duplicateAlert'); const textDisplay = document.getElementById('duplicateText'); if(duplicates.length){ alertBox.style.display='block'; textDisplay.innerHTML=`يوجد ${duplicates.length} رقم مكرر:<br>${duplicates.join('<br>')}`; } else alertBox.style.display='none'; }
+    function removeDuplicates() { const area = document.getElementById('waNumbers'); const lines = area.value.split('\n').map(l=>l.trim()).filter(l=>l!==""); area.value=[...new Set(lines)].join('\n'); checkDuplicates(); updateCounter(); saveAllData(); }
+    function updateCounter() { const cnt = document.getElementById('waNumbers').value.split('\n').filter(x=>x.trim()!=="").length; document.getElementById('waCounter').innerText = "الأرقام المتبقية: "+cnt; list = document.getElementById('waNumbers').value.split('\n').filter(x=>x.trim()!==""); }
+    function syncAmountUI(){ const toggle = document.getElementById('randomAmountToggle'); const fixedDiv = document.getElementById('fixedAmountDiv'); const randomDiv = document.getElementById('randomAmountDiv'); if(amountMode === 'random'){ toggle.checked = true; fixedDiv.style.display = 'none'; randomDiv.style.display = 'block'; } else { toggle.checked = false; fixedDiv.style.display = 'block'; randomDiv.style.display = 'none'; } }
+
+    window.saveWA = () => {
+        list = document.getElementById('waNumbers').value.split('\n').filter(x=>x.trim()!=="");
+        fixedFees = parseInt(document.getElementById('fixedFees').value) || 3;
+        fixedTransfer = parseInt(document.getElementById('fixedTransferAmount').value) || 200;
+        minRandom = parseInt(document.getElementById('minRandomAmount').value) || 501;
+        maxRandom = parseInt(document.getElementById('maxRandomAmount').value) || 576;
+        if(minRandom > maxRandom) { let tmp=minRandom; minRandom=maxRandom; maxRandom=tmp; }
+        showDateUnderWeather = document.getElementById('showDateUnderWeather').checked;
+        dateFrom = document.getElementById('dateFrom').value;
+        dateTo = document.getElementById('dateTo').value;
+        dateTypeChecked = document.getElementById('dateType').checked;
+        amountMode = document.getElementById('randomAmountToggle').checked ? 'random' : 'fixed';
+        customOverlayEnabled = document.getElementById('customOverlayToggle').checked;
+        customTimeValue = document.getElementById('customTimeInput').value || '12:00';
+        customDateValue = document.getElementById('customDateInput').value || '2026-01-01';
+        updateCounter();
+        closeWA();
+        saveAllData();
+        alert("تم حفظ الإعدادات");
+    };
+    window.closeWA = () => { document.getElementById('waControl').style.display = 'none'; };
+    document.getElementById('waAppBtn').addEventListener('click', () => {
+        document.getElementById('waControl').style.display = 'flex';
+        document.getElementById('waNumbers').value = list.join('\n');
+        document.getElementById('fixedFees').value = fixedFees;
+        document.getElementById('fixedTransferAmount').value = fixedTransfer;
+        document.getElementById('minRandomAmount').value = minRandom;
+        document.getElementById('maxRandomAmount').value = maxRandom;
+        document.getElementById('showDateUnderWeather').checked = showDateUnderWeather;
+        document.getElementById('dateFrom').value = dateFrom; document.getElementById('dateTo').value = dateTo;
+        document.getElementById('dateType').checked = dateTypeChecked;
+        document.getElementById('randomAmountToggle').checked = (amountMode === 'random');
+        document.getElementById('customOverlayToggle').checked = customOverlayEnabled;
+        document.getElementById('customOverlayInputs').style.display = customOverlayEnabled ? 'block' : 'none';
+        document.getElementById('customTimeInput').value = customTimeValue;
+        document.getElementById('customDateInput').value = customDateValue;
+        syncAmountUI();
+        checkDuplicates();
+        updateCounter();
+    });
+    document.getElementById('randomAmountToggle').addEventListener('change', function(e){ amountMode = this.checked ? 'random' : 'fixed'; syncAmountUI(); saveAllData(); });
+
+    function getRandomSpeed(){ let units=['K/s','M/s']; let unit=units[Math.floor(Math.random()*units.length)]; let val=unit==='K/s'?(Math.random()*900+10).toFixed(1):(Math.random()*4+0.1).toFixed(1); return {val,unit}; }
+    function updateWeatherUI(){ const tempTextSpan=document.getElementById('tempText'); const weatherIcon=document.getElementById('weatherIcon'); const randomTemp=Math.floor(Math.random()*(35-15+1))+15; tempTextSpan.innerText=`${toAr(randomTemp)}°م`; const icons=['fa-sun','fa-cloud-sun','fa-cloud','fa-cloud-showers-heavy']; const colors=['#ffeb3b','#ffeb3b','#fff','#00b0ff']; const randIdx=Math.floor(Math.random()*icons.length); weatherIcon.className=`fas ${icons[randIdx]} weather-icon`; weatherIcon.style.color=colors[randIdx]; }
+    function updateDateDisplay(date){ if(!showDateUnderWeather){ document.getElementById('dateDisplay').style.display='none'; return; } document.getElementById('dateDisplay').style.display='block'; if(dateTypeChecked) document.getElementById('dateDisplay').innerText=date.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}); else document.getElementById('dateDisplay').innerText=date.getDate()+'/'+(date.getMonth()+1)+'/'+date.getFullYear(); }
+    function getCurrentTransferAmount(){ if(amountMode === 'fixed') return fixedTransfer; else { let min = Math.min(minRandom, maxRandom); let max = Math.max(minRandom, maxRandom); return Math.floor(Math.random() * (max - min + 1) + min); } }
+
+    const backgrounds = [];
+    for(let i=1;i<=80;i++) backgrounds.push(`https://picsum.photos/seed/girlStyle_${i}/900/1600`);
+    for(let i=1;i<=40;i++) backgrounds.push(`https://picsum.photos/seed/fashionBeauty_${i}/900/1600`);
+
+    document.getElementById('fbAppBtn').addEventListener('click', function() {
+        if (list.length === 0) { alert("القائمة فارغة! يرجى فتح واتساب وإدخال أرقام."); return; }
+        const phone = list.shift();
+        document.getElementById('waNumbers').value = list.join('\n');
+        updateCounter();
+        const amount = getCurrentTransferAmount();
+        const fees = fixedFees;
+        const batt = Math.floor(Math.random() * (85 - 5 + 1)) + 5;
+        
+        if (customOverlayEnabled) {
+            const timeParts = customTimeValue.split(':');
+            let h = parseInt(timeParts[0]) || 12;
+            let m = timeParts[1] || '00';
+            let h12 = h % 12 || 12;
+            let hS = h12 < 10 ? "0"+h12 : h12.toString();
+            let mS = m.padStart(2, '0');
+            const arabicTime = toAr(hS) + ':' + toAr(mS);
+            document.getElementById('clockTime').innerText = arabicTime;
+            document.getElementById('widgetClock').innerText = arabicTime;
+            const d = new Date(customDateValue + 'T00:00:00');
+            if (!isNaN(d.getTime())) { updateDateDisplay(d); } else { updateDateDisplay(new Date()); }
+        } else {
+            const d1 = new Date(dateFrom);
+            const d2 = new Date(dateTo);
+            const randD = new Date(d1.getTime() + Math.random() * (d2.getTime() - d1.getTime()));
+            let h = randD.getHours() % 12 || 12;
+            let m = randD.getMinutes();
+            let hS = h < 10 ? "0"+h : h.toString();
+            let mS = m < 10 ? "0"+m : m.toString();
+            const arabicTime = toAr(hS) + ':' + toAr(mS);
+            document.getElementById('clockTime').innerText = arabicTime;
+            document.getElementById('widgetClock').innerText = arabicTime;
+            updateDateDisplay(randD);
+        }
+        
+        document.getElementById('phone-num').innerText = phone;
+        document.getElementById('amount').innerText = amount;
+        document.getElementById('fees').innerText = fees;
+        updateBatteryUI(batt);
+        const speedData = getRandomSpeed();
+        document.getElementById('speedVal').innerText = speedData.val;
+        document.getElementById('speedUnit').innerText = speedData.unit;
+        updateWeatherUI();
+        removeZeroFromClock();
+        saveAllData();
+    });
+    document.getElementById('telegramBtn').addEventListener('click', function() {
+        const randomBG = backgrounds[Math.floor(Math.random() * backgrounds.length)];
+        bgLayer.style.backgroundImage = `url('${randomBG}')`;
+        bgLayer.style.backgroundPosition = 'center';
+        bgLayer.style.backgroundSize = 'cover';
+        saveAllData();
+    });
+
+    // ========== معرض الصور (إصلاح إضافة عدة صور مرة واحدة) ==========
+    let galleryImages = [];
+    let currentBgIndex = -1;
+
+    function compressImage(file, maxWidth = 800, quality = 0.5) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = (e) => {
+                const img = new Image();
+                img.src = e.target.result;
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > maxWidth) {
+                        height = (height * maxWidth) / width;
+                        width = maxWidth;
+                    }
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+                    resolve(compressedDataUrl);
+                };
+                img.onerror = reject;
+            };
+            reader.onerror = reject;
+        });
     }
 
-    function openModal() {
-        fillModalFromConfig();
-        const modal = byId('randomModal');
-        if (modal) {
-            modal.classList.add('open');
+    function saveGallery() {
+        try {
+            localStorage.setItem('phone_gallery', JSON.stringify(galleryImages));
+            if(currentBgIndex>=0) localStorage.setItem('phone_bg_index', currentBgIndex);
+        } catch(e) {
+            if(e.name === 'QuotaExceededError') alert("مساحة التخزين ممتلئة! يرجى حذف بعض الصور.");
+            else console.log(e);
         }
     }
 
-    function closeModal() {
-        const modal = byId('randomModal');
-        if (modal) {
-            modal.classList.remove('open');
+    function loadGallery() {
+        const stored = localStorage.getItem('phone_gallery');
+        if(stored) galleryImages = JSON.parse(stored);
+        else galleryImages = [{ url: "https://images.unsplash.com/photo-1620121692029-d088224ddc74?q=80&w=2000", pos: "50% 50%", size: "cover" }];
+        const idx = localStorage.getItem('phone_bg_index');
+        currentBgIndex = (idx && galleryImages[parseInt(idx)]) ? parseInt(idx) : 0;
+        applyBackground();
+        renderGallery();
+    }
+
+    function applyBackground() {
+        if(currentBgIndex<0 || !galleryImages[currentBgIndex]) return;
+        const img = galleryImages[currentBgIndex];
+        bgLayer.style.backgroundImage = `url('${img.url}')`;
+        bgLayer.style.backgroundPosition = img.pos || "50% 50%";
+        bgLayer.style.backgroundSize = img.size || "cover";
+        saveGallery();
+    }
+
+    // دالة محسّنة لإضافة عدة صور مرة واحدة
+    async function addImages(files) {
+        if (!files || files.length === 0) return;
+        const statusSpan = document.getElementById('galleryStatus');
+        const originalText = statusSpan.innerText;
+        statusSpan.innerText = `جاري إضافة ${files.length} صورة...`;
+        // تحويل الملفات إلى صور مضغوطة بشكل متوازي
+        const promises = Array.from(files).map(file => compressImage(file));
+        try {
+            const compressedUrls = await Promise.all(promises);
+            compressedUrls.forEach(url => {
+                galleryImages.push({ url, pos: "50% 50%", size: "cover" });
+            });
+            renderGallery();
+            saveGallery();
+            statusSpan.innerText = `✓ تمت إضافة ${files.length} صورة`;
+            setTimeout(() => { statusSpan.innerText = ""; }, 2000);
+        } catch(err) {
+            console.error(err);
+            statusSpan.innerText = "⚠️ حدث خطأ أثناء إضافة بعض الصور";
+            setTimeout(() => { statusSpan.innerText = ""; }, 3000);
         }
     }
 
-    function buildRandomPersonName(lang, partsCount) {
-        const effectiveLang = lang === 'mix' ? pick(['ar', 'en']) : lang;
-        const identity = pick(['christian', 'muslim']);
-        const poolKey = identity + '_' + effectiveLang;
-        const pool = NAME_POOLS[poolKey] || NAME_POOLS.muslim_ar;
-        const chosen = [pick(pool.first)];
-        const used = new Set(chosen);
-        while (chosen.length < partsCount) {
-            const candidate = pick(pool.rest);
-            if (!used.has(candidate)) {
-                chosen.push(candidate);
-                used.add(candidate);
-            }
-        }
-        return chosen.join(' ');
+    function deleteImage(idx) { 
+        if(confirm("حذف الصورة نهائياً؟")){ 
+            galleryImages.splice(idx,1); 
+            if(galleryImages.length===0) galleryImages.push({ url: "https://images.unsplash.com/photo-1620121692029-d088224ddc74?q=80&w=2000", pos: "50% 50%", size: "cover" }); 
+            if(currentBgIndex>=galleryImages.length) currentBgIndex=galleryImages.length-1; 
+            if(currentBgIndex<0 && galleryImages.length) currentBgIndex=0; 
+            applyBackground(); renderGallery(); saveGallery(); 
+        } 
     }
 
-    function buildRandom012Phone() {
-        let num = '012';
-        for (let i = 0; i < 8; i++) {
-            num += String(randInt(0, 9));
+    function deleteAllImages() {
+        if(confirm("هل أنت متأكد من حذف جميع الصور؟ ستبقى الخلفية الافتراضية فقط.")) {
+            galleryImages = [{ url: "https://images.unsplash.com/photo-1620121692029-d088224ddc74?q=80&w=2000", pos: "50% 50%", size: "cover" }];
+            currentBgIndex = 0;
+            applyBackground(); renderGallery(); saveGallery();
         }
-        return num;
     }
 
-    function parseIsoDateLocal(isoStr) {
-        const parts = String(isoStr || '').split('-');
-        if (parts.length === 3) {
-            const y = parseInt(parts[0], 10);
-            const m = parseInt(parts[1], 10) - 1;
-            const d = parseInt(parts[2], 10);
-            if (!isNaN(y) && !isNaN(m) && !isNaN(d)) {
-                return new Date(y, m, d);
-            }
+    function setBackground(idx) { currentBgIndex = idx; applyBackground(); renderGallery(); saveGallery(); }
+
+    function renderGallery() {
+        const grid = document.getElementById('galleryGrid'); 
+        if(!grid) return;
+        if(galleryImages.length===0){ 
+            grid.innerHTML='<div class="gallery-empty" style="grid-column:span 3;text-align:center;padding:20px;">لا توجد صور، أضف صوراً</div>'; 
+            return; 
         }
-        return new Date(2026, 10, 1);
+        grid.innerHTML='';
+        galleryImages.forEach((img,idx)=>{
+            const div = document.createElement('div'); 
+            div.className='gallery-item'; 
+            if(currentBgIndex===idx) div.classList.add('active');
+            const imgEl = document.createElement('img'); imgEl.src=img.url; imgEl.onclick=()=>setBackground(idx);
+            div.appendChild(imgEl);
+            const delBtn = document.createElement('button'); delBtn.className='delete-btn'; delBtn.innerHTML='<i class="fas fa-trash"></i>';
+            delBtn.onclick=(e)=>{ e.stopPropagation(); deleteImage(idx); };
+            div.appendChild(delBtn);
+            grid.appendChild(div);
+        });
     }
 
-    function runRandomGeneration() {
-        if (currentCfg.randomDate) {
-            const start = parseIsoDateLocal(currentCfg.dateFrom);
-            const end = parseIsoDateLocal(currentCfg.dateTo);
-            const minT = Math.min(start.getTime(), end.getTime());
-            const maxT = Math.max(start.getTime(), end.getTime());
-            const rndDate = new Date(minT + Math.random() * (maxT - minT));
-            byId('txnDateVal').textContent = rndDate.getDate() + ' ' + ARABIC_MONTHS[rndDate.getMonth()] + ' ' + rndDate.getFullYear();
-        } else if (currentCfg.manualDate) {
-            byId('txnDateVal').textContent = currentCfg.manualDate;
-        }
-
-        if (currentCfg.randomTxn) {
-            const sixDigits = String(randInt(0, 999999)).padStart(6, '0');
-            byId('txnIdVal').textContent = '25000363' + sixDigits;
-        } else if (currentCfg.manualTxn) {
-            byId('txnIdVal').textContent = currentCfg.manualTxn;
-        }
-
-        if (currentCfg.randomTime) {
-            const h12 = randInt(1, 12);
-            const m = String(randInt(0, 59)).padStart(2, '0');
-            const s = String(randInt(0, 59)).padStart(2, '0');
-            byId('statusClockVal').textContent = h12 + ':' + m;
-            byId('txnTimeVal').textContent = String(h12).padStart(2, '0') + ':' + m + ':' + s;
-        } else if (currentCfg.manualTime && /^\d{1,2}:\d{2}$/.test(currentCfg.manualTime)) {
-            const parts = currentCfg.manualTime.split(':');
-            const hNum = parseInt(parts[0], 10);
-            const mStr = parts[1];
-            const secParts = byId('txnTimeVal').textContent.trim().split(':');
-            const sec = secParts[2] || '05';
-            byId('statusClockVal').textContent = hNum + ':' + mStr;
-            byId('txnTimeVal').textContent = String(hNum).padStart(2, '0') + ':' + mStr + ':' + sec;
-        }
-
-        if (currentCfg.randomAmount) {
-            const minA = Number(currentCfg.amountMin);
-            const maxA = Number(currentCfg.amountMax);
-            const safeMin = isNaN(minA) ? 10 : minA;
-            const safeMax = isNaN(maxA) ? 500 : maxA;
-            byId('amountVal').textContent = randInt(safeMin, safeMax).toFixed(1);
-        } else if (currentCfg.manualAmount) {
-            byId('amountVal').textContent = currentCfg.manualAmount;
-        }
-
-        if (currentCfg.randomPhone) {
-            byId('senderPhoneVal').textContent = buildRandom012Phone();
-        } else if (currentCfg.manualPhone) {
-            byId('senderPhoneVal').textContent = currentCfg.manualPhone;
-        }
-
-        if (currentCfg.randomName) {
-            const parts = parseInt(currentCfg.nameParts, 10) || 3;
-            byId('senderNameVal').textContent = buildRandomPersonName(currentCfg.nameLang, parts);
-        } else if (currentCfg.manualName) {
-            byId('senderNameVal').textContent = currentCfg.manualName;
-        }
-
-        if (currentCfg.randomStatus) {
-            updateBatteryBar(randInt(8, 99));
-            byId('netTypeVal').textContent = pick(['4G', '4.5G', '5G']);
-            if (Math.random() < 0.3) {
-                byId('netSpeedVal').textContent = (Math.random() * 4.5 + 0.1).toFixed(2);
-                byId('netUnitVal').textContent = 'MB/S';
-            } else {
-                byId('netSpeedVal').textContent = String(randInt(10, 999));
-                byId('netUnitVal').textContent = 'KB/S';
-            }
-        } else if (currentCfg.manualBatt) {
-            updateBatteryBar(currentCfg.manualBatt);
-        }
-
-        persistAllFields();
+    function openGallery() { renderGallery(); document.getElementById('galleryModal').style.display='flex'; }
+    function closeGallery() { document.getElementById('galleryModal').style.display='none'; document.getElementById('galleryStatus').innerText = ''; }
+    function randomBackground() { if(galleryImages.length) setBackground(Math.floor(Math.random()*galleryImages.length)); }
+    function resetBackgroundToOriginal() {
+        const originalUrl = "https://images.unsplash.com/photo-1620121692029-d088224ddc74?q=80&w=2000";
+        let originalIndex = galleryImages.findIndex(img => img.url === originalUrl);
+        if(originalIndex === -1) { galleryImages.unshift({ url: originalUrl, pos: "50% 50%", size: "cover" }); originalIndex = 0; }
+        else { galleryImages[originalIndex].pos = "50% 50%"; galleryImages[originalIndex].size = "cover"; }
+        currentBgIndex = originalIndex;
+        applyBackground(); renderGallery(); saveGallery();
+        alert("تمت إعادة الخلفية إلى الأصلية");
     }
 
-    function saveAndGenerate() {
-        readModalToConfig();
-        closeModal();
-        runRandomGeneration();
-    }
+    document.getElementById('phoneBtn').addEventListener('click', openGallery);
+    document.getElementById('instagramBtn').addEventListener('click', randomBackground);
+    document.getElementById('closeGalleryBtn').addEventListener('click', closeGallery);
+    document.getElementById('addImageBtn').addEventListener('click', ()=>document.getElementById('fileInput').click());
+    document.getElementById('deleteAllBtn').addEventListener('click', deleteAllImages);
+    document.getElementById('fileInput').addEventListener('change', e=>{ if(e.target.files.length) addImages(e.target.files); e.target.value=''; });
+    document.getElementById('galleryModal').addEventListener('click', e=>{ if(e.target===document.getElementById('galleryModal')) closeGallery(); });
 
-    function onTxnTimeInput() {
-        const parts = byId('txnTimeVal').textContent.trim().split(':');
-        if (parts.length >= 2) {
-            const h = parseInt(parts[0], 10);
-            if (!isNaN(h)) {
-                byId('statusClockVal').textContent = h + ':' + parts[1];
-            }
-        }
-        persistAllFields();
-    }
+    const youtubeBtn = document.getElementById('youtubeApp');
+    let pressTimerYoutube;
+    youtubeBtn.addEventListener('mousedown', () => { pressTimerYoutube = setTimeout(resetBackgroundToOriginal, 2000); });
+    youtubeBtn.addEventListener('mouseup', () => clearTimeout(pressTimerYoutube));
+    youtubeBtn.addEventListener('touchstart', () => { pressTimerYoutube = setTimeout(resetBackgroundToOriginal, 2000); });
+    youtubeBtn.addEventListener('touchend', () => clearTimeout(pressTimerYoutube));
 
-    function onTopClockInput() {
-        const clean = byId('statusClockVal').textContent.trim();
-        if (/^\d{1,2}:\d{2}$/.test(clean)) {
-            const parts = clean.split(':');
-            const hNum = parseInt(parts[0], 10);
-            const mStr = parts[1];
-            const secParts = byId('txnTimeVal').textContent.trim().split(':');
-            const sec = secParts[2] || '05';
-            byId('txnTimeVal').textContent = String(hNum).padStart(2, '0') + ':' + mStr + ':' + sec;
-        }
-        persistAllFields();
+    function toggleBottomNavButtons() {
+        const navContainer = document.getElementById('mainNavContainer');
+        if (!navContainer) return;
+        navContainer.style.display = navContainer.style.display === 'none' ? 'flex' : 'none';
+        navHidden = navContainer.style.display === 'none';
+        saveAllData();
     }
+    document.getElementById('googleAppBtn').addEventListener('click', toggleBottomNavButtons);
 
-    function onBatteryInput() {
-        const val = parseInt(byId('batteryVal').textContent, 10);
-        if (!isNaN(val)) {
-            byId('batteryFill').style.width = Math.max(1, Math.min(100, val)) + '%';
-        }
-        persistAllFields();
-    }
-
-    function applyMeezaImage(dataUrl) {
-        const box = byId('meezaUploadBox');
-        const img = byId('meezaPreviewImg');
-        if (!dataUrl || !box || !img) return;
-        img.src = dataUrl;
-        box.classList.add('has-image');
-    }
-
-    function onMeezaFileChange(e) {
-        const file = e && e.target && e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-            const dataUrl = ev && ev.target ? ev.target.result : '';
-            if (!dataUrl) return;
-            memoryStore.meeza = dataUrl;
-            writeStorage(MEEZA_STORAGE_KEY, dataUrl);
-            applyMeezaImage(dataUrl);
-        };
-        reader.readAsDataURL(file);
-    }
-
-    function restoreMeezaImage() {
-        const saved = readStorage(MEEZA_STORAGE_KEY) || memoryStore.meeza;
+    window.onload = () => {
+        const saved = localStorage.getItem('merged_miui_final');
         if (saved) {
-            memoryStore.meeza = saved;
-            applyMeezaImage(saved);
-        }
-    }
-
-    function bindEvents() {
-        const rndBtn = byId('randomTriggerBtn');
-        if (rndBtn) rndBtn.addEventListener('click', runRandomGeneration);
-
-        const badgeBtn = byId('successBadgeBtn');
-        if (badgeBtn) badgeBtn.addEventListener('click', openModal);
-
-        const modal = byId('randomModal');
-        if (modal) {
-            modal.addEventListener('click', function (e) {
-                if (e.target && e.target.id === 'randomModal') closeModal();
-            });
-        }
-
-        const closeX = byId('closeModalX');
-        if (closeX) closeX.addEventListener('click', closeModal);
-
-        const cancelBtn = byId('cancelSettingsBtn');
-        if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
-
-        const okBtn = byId('saveSettingsBtn');
-        if (okBtn) okBtn.addEventListener('click', saveAndGenerate);
-
-        const cfgInputs = [
-            'optRandomDate', 'optDateFrom', 'optDateTo', 'manualDateVal',
-            'optRandomTxn', 'manualTxnVal',
-            'optRandomTime', 'manualTimeVal',
-            'optRandomAmount', 'optAmountMin', 'optAmountMax', 'manualAmountVal',
-            'optRandomPhone', 'manualPhoneVal',
-            'optRandomStatus', 'manualBattVal',
-            'optRandomName', 'optNameLang', 'optNameParts', 'manualNameVal'
-        ];
-        for (let i = 0; i < cfgInputs.length; i++) {
-            const el = byId(cfgInputs[i]);
-            if (el) {
-                el.addEventListener('change', onConfigChange);
-                el.addEventListener('input', onConfigChange);
-            }
-        }
-
-        const battEl = byId('batteryVal');
-        if (battEl) battEl.addEventListener('input', onBatteryInput);
-
-        const topClockEl = byId('statusClockVal');
-        if (topClockEl) topClockEl.addEventListener('input', onTopClockInput);
-
-        const txnTimeEl = byId('txnTimeVal');
-        if (txnTimeEl) txnTimeEl.addEventListener('input', onTxnTimeInput);
-
-        const meezaBox = byId('meezaUploadBox');
-        const meezaInput = byId('meezaFileInput');
-        if (meezaBox && meezaInput) {
-            meezaBox.addEventListener('click', function () {
-                meezaInput.click();
-            });
-            meezaInput.addEventListener('change', onMeezaFileChange);
-        }
-
-        document.addEventListener('input', function (e) {
-            if (e.target && e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true') {
-                persistAllFields();
-            }
-        }, true);
-
-        document.addEventListener('blur', function (e) {
-            if (e.target && e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true') {
-                persistAllFields();
-            }
-        }, true);
-    }
-
-    (function setupHiddenResetTrigger() {
-        const titleEl = byId('headerTitleVal');
-        if (!titleEl) return;
-        let holdTimer = null;
-
-        function performFullFactoryReset() {
-            try {
-                if (window.localStorage) {
-                    window.localStorage.removeItem(MEEZA_STORAGE_KEY);
-                    window.localStorage.removeItem(CFG_STORAGE_KEY);
-                    window.localStorage.removeItem(DATA_STORAGE_KEY);
-                }
-            } catch (e) {}
-            window.location.reload();
-        }
-
-        function startHold() {
-            clearTimeout(holdTimer);
-            holdTimer = setTimeout(performFullFactoryReset, 2000);
-        }
-
-        function cancelHold() {
-            clearTimeout(holdTimer);
-            holdTimer = null;
-        }
-
-        titleEl.addEventListener('touchstart', startHold, { passive: true });
-        titleEl.addEventListener('touchend', cancelHold);
-        titleEl.addEventListener('touchcancel', cancelHold);
-        titleEl.addEventListener('mousedown', startHold);
-        titleEl.addEventListener('mouseup', cancelHold);
-        titleEl.addEventListener('mouseleave', cancelHold);
-    })();
-
-    document.addEventListener('keydown', function (e) {
-        const target = e.target;
-        if (target && target.getAttribute && target.getAttribute('contenteditable') === 'true') {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                target.blur();
-            }
-        }
-    }, true);
-
-    document.addEventListener('paste', function (e) {
-        const target = e.target;
-        if (target && target.getAttribute && target.getAttribute('contenteditable') === 'true') {
-            e.preventDefault();
-            const clipboard = e.clipboardData || window.clipboardData;
-            const text = clipboard ? clipboard.getData('text/plain') : '';
-            const cleanText = String(text || '').replace(/\r?\n|\r/g, ' ');
-            if (document.queryCommandSupported && document.queryCommandSupported('insertText')) {
-                document.execCommand('insertText', false, cleanText);
-            } else {
-                target.textContent = cleanText;
-            }
-            persistAllFields();
-        }
-    }, true);
-
-    loadConfig();
-    restoreSavedFields();
-    restoreMeezaImage();
-    bindEvents();
-})();
+            const d = JSON.parse(saved);
+            document.getElementById('clockTime').innerText = d.h || '١٢:٥٩';
+            document.getElementById('widgetClock').innerText = d.h || '١٢:٥٩';
+            batText.innerText = d.b || '90'; updateBatteryUI(parseInt(d.b) || 90);
+            document.getElementById('tempText').innerText = d.d || '٢٤°م';
+            document.getElementById('amount').innerText = d.amount || '200';
+            document.getElementById('phone-num').innerText = d.phone || '01036543568';
+            document.getElementById('fees').innerText = d.fees || '3';
+            document.getElementById('ussdMsgInput').value = d.ussdMsg || '';
+            ussdBox.style.bottom = d.pos || '40px';
+            list = d.list || [];
+            fixedFees = d.fixedFees || 3; fixedTransfer = d.fixedTransfer || 200;
+            amountMode = d.amountMode || 'fixed'; minRandom = d.minRandom || 501; maxRandom = d.maxRandom || 576;
+            showDateUnderWeather = d.showDateUnderWeather !== undefined ? d.showDateUnderWeather : true;
+            dateFrom = d.dateFrom || '2025-12-05'; dateTo = d.dateTo || '2026-01-11';
+            dateTypeChecked = d.dateTypeChecked !== undefined ? d.dateTypeChecked : true;
+            customOverlayEnabled = d.customOverlayEnabled || false;
+            customTimeValue = d.customTimeValue || '12:00'; customDateValue = d.customDateValue || '2026-01-01';
+            navHidden = d.navHidden === true;
+            document.getElementById('waNumbers').value = list.join('\n');
+            document.getElementById('fixedFees').value = fixedFees;
+            document.getElementById('fixedTransferAmount').value = fixedTransfer;
+            document.getElementById('minRandomAmount').value = minRandom;
+            document.getElementById('maxRandomAmount').value = maxRandom;
+            document.getElementById('showDateUnderWeather').checked = showDateUnderWeather;
+            document.getElementById('dateFrom').value = dateFrom; document.getElementById('dateTo').value = dateTo;
+            document.getElementById('dateType').checked = dateTypeChecked;
+            document.getElementById('randomAmountToggle').checked = (amountMode === 'random');
+            document.getElementById('customOverlayToggle').checked = customOverlayEnabled;
+            document.getElementById('customOverlayInputs').style.display = customOverlayEnabled ? 'block' : 'none';
+            document.getElementById('customTimeInput').value = customTimeValue;
+            document.getElementById('customDateInput').value = customDateValue;
+            syncAmountUI();
+            updateCounter();
+            const navContainer = document.getElementById('mainNavContainer');
+            if (navContainer) navContainer.style.display = navHidden ? 'none' : 'flex';
+        } else { syncAmountUI(); }
+        removeZeroFromClock();
+        loadGallery();
+    };
 </script>
 
-</body>
-</html>
+<!-- سكريبت تخصيص الأيقونات -->
+<script>
+    (function() {
+       
