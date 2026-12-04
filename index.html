@@ -3,8 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <!-- الإضافات بتاعة ملء الشاشة زي الكود القديم -->
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
     <title>تفاصيل العملية</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,8 +21,18 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* ====== التعديل 1: ارتفاع كامل 100% بدون vw ====== */
-        html, body {
+        /* ===== التعديل: html و body كل واحد لوحده + fallback ===== */
+        html {
+            width: 100%;
+            height: 100%;      /* fallback للمتصفحات القديمة */
+            height: 100dvh;    /* الحديث */
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            overscroll-behavior: none;
+        }
+
+        body {
             width: 100%;
             height: 100%;
             margin: 0;
@@ -27,24 +41,22 @@
             font-family: 'Noto Sans Arabic', 'Roboto', sans-serif;
             font-size: 16px;
             overflow: hidden;
+            overscroll-behavior: none;
         }
 
-        /* ====== التعديل 2: 100dvh + safe area ====== */
         .screen {
             width: 100%;
             height: 100%;
-            height: 100dvh;
             background-color: #ffffff;
             display: flex;
             flex-direction: column;
             position: relative;
-            overflow: hidden;
-            padding-top: env(safe-area-inset-top, 0px);
-            padding-bottom: env(safe-area-inset-bottom, 0px);
-            padding-left: env(safe-area-inset-left, 0px);
-            padding-right: env(safe-area-inset-right, 0px);
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
         }
 
+        /* ================= 1. شريط الحالة العلوي ================= */
         .status-bar {
             height: 36px;
             padding: 4px 20px 0 20px;
@@ -63,48 +75,85 @@
             gap: 5px;
         }
 
-        .battery-wrap { display: inline-flex; align-items: center; }
+        .battery-wrap {
+            display: inline-flex;
+            align-items: center;
+        }
 
         .battery-pill {
-            width: 32px; height: 15px;
+            width: 32px;
+            height: 15px;
             background-color: #9e9e9e;
             border-radius: 7.5px;
-            display: flex; align-items: center; justify-content: center;
-            color: #ffffff; font-size: 10.5px; font-weight: 700;
-            position: relative; overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 10.5px;
+            font-weight: 700;
+            position: relative;
+            overflow: hidden;
         }
 
         .battery-fill {
-            position: absolute; left: 0; top: 0; bottom: 0;
-            width: 72%; background-color: #6e6e6e;
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 72%;
+            background-color: #6e6e6e;
             transition: width 0.25s ease;
         }
 
-        .battery-pill span { position: relative; z-index: 1; }
+        .battery-pill span {
+            position: relative;
+            z-index: 1;
+        }
 
         .battery-cap {
-            width: 2px; height: 6px;
+            width: 2px;
+            height: 6px;
             background-color: #9e9e9e;
             border-radius: 0 2px 2px 0;
             margin-left: 1px;
         }
 
-        .sim-signals { display: flex; align-items: center; gap: 3px; margin-left: 2px; }
-        .net-type { font-size: 14px; font-weight: 500; color: #111111; margin-left: 1px; }
-
-        .net-speed {
-            display: flex; flex-direction: column;
-            align-items: center; justify-content: center;
-            line-height: 0.92; font-size: 9px; font-weight: 500; color: #111111;
+        .sim-signals {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            margin-left: 2px;
         }
 
-        .clock-val { font-size: 15.5px; font-weight: 500; color: #111111; }
+        .net-type {
+            font-size: 14px;
+            font-weight: 500;
+            color: #111111;
+            margin-left: 1px;
+        }
 
-        /* ====== التعديل 3: الهيدر 92px كامل بدون padding سفلي ====== */
+        .net-speed {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 0.92;
+            font-size: 9px;
+            font-weight: 500;
+            color: #111111;
+        }
+
+        .clock-val {
+            font-size: 15.5px;
+            font-weight: 500;
+            color: #111111;
+        }
+
+        /* ================= 2. الهيدر الأسود ================= */
         .app-header {
             height: 92px;
             background-color: #000000;
-            padding: 0 24px;
+            padding: 0 24px 20px 24px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -125,83 +174,115 @@
         .back-btn {
             position: absolute;
             right: 24px;
-            width: 40px; height: 40px;
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
             background-color: #141414;
             border: 1px solid #4a4a4a;
-            display: flex; align-items: center; justify-content: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
             user-select: none;
+            -webkit-user-select: none;
             transition: transform 0.12s ease, background-color 0.15s ease;
         }
 
-        .back-btn:active { transform: scale(0.94); background-color: #2b2b2b; }
+        .back-btn:active {
+            transform: scale(0.94);
+            background-color: #2b2b2b;
+        }
 
-        /* ====== التعديل 4: شيت بدون negative margin + scroll داخلي ====== */
+        /* ================= 3. جسم الصفحة الأبيض ================= */
         .main-sheet {
             flex: 1;
             background-color: #ffffff;
             border-top-left-radius: 26px;
             border-top-right-radius: 26px;
+            margin-top: -20px;
             padding: 28px 18px 8px 18px;
             display: flex;
             flex-direction: column;
             align-items: center;
             position: relative;
             z-index: 2;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
         }
 
         .success-badge {
-            width: 88px; height: 88px;
+            width: 88px;
+            height: 88px;
             border-radius: 50%;
             background-color: #24b42e;
-            display: flex; align-items: center; justify-content: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             margin-bottom: 22px;
             cursor: pointer;
             user-select: none;
             transition: transform 0.12s ease;
-            flex-shrink: 0;
         }
 
-        .success-badge:active { transform: scale(0.95); }
+        .success-badge:active {
+            transform: scale(0.95);
+        }
 
+        /* المبلغ الرئيسي */
         .amount-row {
-            display: flex; align-items: center; justify-content: center;
-            gap: 5px; direction: rtl; margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            direction: rtl;
+            margin-bottom: 4px;
         }
 
         .amount-number {
             font-family: 'Roboto', sans-serif;
-            font-size: 29px; font-weight: 400;
-            color: #1a1a1a; direction: ltr;
-            line-height: 1.15; letter-spacing: -0.2px;
+            font-size: 29px;
+            font-weight: 400;
+            color: #1a1a1a;
+            direction: ltr;
+            line-height: 1.15;
+            letter-spacing: -0.2px;
         }
 
         .currency-label {
             font-family: 'Noto Sans Arabic', sans-serif;
-            font-size: 20px; font-weight: 500; color: #1a1a1a; line-height: 1.15;
+            font-size: 20px;
+            font-weight: 500;
+            color: #1a1a1a;
+            line-height: 1.15;
         }
 
         .info-circle {
-            width: 14px; height: 14px;
+            width: 14px;
+            height: 14px;
             border-radius: 50%;
             border: 1.2px solid #222222;
             color: #222222;
             font-family: 'Roboto', sans-serif;
-            font-size: 9.5px; font-weight: 700;
-            display: inline-flex; align-items: center; justify-content: center;
-            line-height: 1; margin-right: 2px;
+            font-size: 9.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            margin-right: 2px;
             user-select: none;
+            -webkit-user-select: none;
         }
 
+        /* السطر الفرعي تحت المبلغ */
         .sub-status-line {
             font-family: 'Noto Sans Arabic', sans-serif;
-            font-size: 13px; color: #8e8e8e; font-weight: 400;
-            margin-bottom: 22px; text-align: center;
+            font-size: 13px;
+            color: #8e8e8e;
+            font-weight: 400;
+            margin-bottom: 22px;
+            text-align: center;
         }
 
+        /* ================= 4. البطاقات البيضاء ================= */
         .card-box {
             width: 100%;
             background-color: #ffffff;
@@ -212,12 +293,16 @@
         }
 
         .card-row {
-            display: flex; justify-content: space-between; align-items: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             padding: 15px 0;
             border-bottom: 1px solid #ededed;
         }
 
-        .card-row:last-child { border-bottom: none; }
+        .card-row:last-child {
+            border-bottom: none;
+        }
 
         .card-row.party-block {
             flex-direction: column;
@@ -228,39 +313,63 @@
 
         .party-label {
             font-family: 'Noto Sans Arabic', sans-serif;
-            font-size: 13.5px; color: #8e8e8e; font-weight: 400;
-            text-align: right; user-select: none;
+            font-size: 13.5px;
+            color: #8e8e8e;
+            font-weight: 400;
+            text-align: right;
+            user-select: none;
         }
 
+        /* الأسماء والأرقام على اليمين بشكل صريح */
         .party-details {
-            display: flex; flex-direction: column;
-            align-items: flex-start; gap: 10px;
-            width: 100%; direction: rtl; text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+            width: 100%;
+            direction: rtl;
+            text-align: right;
             font-family: 'Noto Sans Arabic', 'Roboto', sans-serif;
-            font-size: 14px; color: #1a1a1a; font-weight: 400;
+            font-size: 14px;
+            color: #1a1a1a;
+            font-weight: 400;
         }
 
-        .party-details > div { width: 100%; text-align: right; }
+        .party-details > div {
+            width: 100%;
+            text-align: right;
+        }
 
         .field-label {
             font-family: 'Noto Sans Arabic', sans-serif;
-            font-size: 13.5px; color: #8e8e8e; font-weight: 400;
+            font-size: 13.5px;
+            color: #8e8e8e;
+            font-weight: 400;
             user-select: none;
         }
 
         .field-val {
             font-family: 'Noto Sans Arabic', 'Roboto', sans-serif;
-            font-size: 14px; color: #1a1a1a; font-weight: 400; text-align: left;
+            font-size: 14px;
+            color: #1a1a1a;
+            font-weight: 400;
+            text-align: left;
         }
 
         .field-val.ar-text {
             font-family: 'Noto Sans Arabic', sans-serif;
-            text-align: left; font-size: 14px;
-            font-weight: 400; color: #1a1a1a;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 400;
+            color: #1a1a1a;
         }
 
-        .field-val.green-status { color: #5bc278; font-weight: 400; }
+        .field-val.green-status {
+            color: #5bc278;
+            font-weight: 400;
+        }
 
+        /* مكان رفع صورة ميزة وحفظها تلقائياً */
         .meeza-row {
             width: 100%;
             display: flex;
@@ -272,17 +381,24 @@
         }
 
         .meeza-upload-box {
-            width: 78px; height: 36px;
+            width: 78px;
+            height: 36px;
             border: 1.5px dashed #7a49a5;
             border-radius: 7px;
             background-color: #faf7fd;
-            display: flex; align-items: center; justify-content: center;
-            cursor: pointer; overflow: hidden; position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+            position: relative;
         }
 
         .meeza-upload-box img {
-            width: 100%; height: 100%;
-            object-fit: contain; display: none;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: none;
         }
 
         .meeza-upload-box.has-image {
@@ -291,15 +407,25 @@
             background-color: transparent;
         }
 
-        .meeza-upload-box.has-image img { display: block; }
-        .meeza-upload-box.has-image .meeza-placeholder { display: none; }
+        .meeza-upload-box.has-image img {
+            display: block;
+        }
+
+        .meeza-upload-box.has-image .meeza-placeholder {
+            display: none;
+        }
 
         .meeza-placeholder {
             font-family: 'Noto Sans Arabic', sans-serif;
-            font-size: 11px; font-weight: 600; color: #592682;
-            text-align: center; line-height: 1.2; padding: 2px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #592682;
+            text-align: center;
+            line-height: 1.2;
+            padding: 2px;
         }
 
+        /* تنسيق العناصر القابلة للتعديل */
         [contenteditable="true"] {
             outline: none;
             border-radius: 4px;
@@ -308,26 +434,54 @@
             transition: background-color 0.15s ease, box-shadow 0.15s ease;
         }
 
-        .card-box [contenteditable="true"] { font-size: 14px; line-height: 1.45; }
-        .sub-status-line[contenteditable="true"] { font-size: 13px; line-height: 1.45; }
-        .amount-number[contenteditable="true"] { font-size: 29px; }
-        .currency-label[contenteditable="true"] { font-size: 20px; }
+        .card-box [contenteditable="true"] {
+            font-size: 14px;
+            line-height: 1.45;
+        }
 
-        .rtl-input { direction: rtl; text-align: right; }
-        .ltr-input { direction: ltr; text-align: left; }
+        .sub-status-line[contenteditable="true"] {
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .amount-number[contenteditable="true"] {
+            font-size: 29px;
+        }
+
+        .currency-label[contenteditable="true"] {
+            font-size: 20px;
+        }
+
+        .rtl-input {
+            direction: rtl;
+            text-align: right;
+        }
+
+        .ltr-input {
+            direction: ltr;
+            text-align: left;
+        }
 
         .party-details .rtl-input,
-        .party-details .ltr-input { text-align: right; }
+        .party-details .ltr-input {
+            text-align: right;
+        }
 
-        .card-box .field-val { text-align: left; }
+        .card-box .field-val {
+            text-align: left;
+        }
 
-        [contenteditable="true"]:hover { background-color: rgba(255, 131, 0, 0.08); }
+        [contenteditable="true"]:hover {
+            background-color: rgba(255, 131, 0, 0.08);
+        }
+
         [contenteditable="true"]:focus {
             background-color: rgba(255, 131, 0, 0.14);
             box-shadow: 0 0 0 1.5px #ff8300;
             padding: 1px 5px;
         }
 
+        /* ================= 5. فوتر زر المشاركة ================= */
         .footer-bar {
             width: 100%;
             height: 74px;
@@ -346,20 +500,30 @@
             border: none;
             border-radius: 14px;
             font-family: 'Noto Sans Arabic', 'Roboto', sans-serif;
-            font-size: 16.5px; font-weight: 500;
+            font-size: 16.5px;
+            font-weight: 500;
             cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             position: relative;
         }
 
-        .btn-share-main:active { background-color: #e67500; }
-
-        .share-icon-left {
-            position: absolute; left: 20px;
-            display: flex; align-items: center; justify-content: center;
-            user-select: none;
+        .btn-share-main:active {
+            background-color: #e67500;
         }
 
+        .share-icon-left {
+            position: absolute;
+            left: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* ================= 6. التلات أزرار السفلية تحت كلمة مشاركة ================= */
         .android-nav {
             height: 54px;
             width: 100%;
@@ -371,17 +535,28 @@
             flex-shrink: 0;
             direction: ltr;
             user-select: none;
-            pointer-events: none;
+            -webkit-user-select: none;
         }
 
         .nav-item {
-            width: 44px; height: 44px;
-            display: flex; align-items: center; justify-content: center;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             opacity: 0.9;
             user-select: none;
-            pointer-events: none;
+            -webkit-user-select: none;
+            cursor: pointer;
+            transition: transform 0.12s ease, opacity 0.12s ease;
+        }
+        
+        .nav-item:active {
+            transform: scale(0.8);
+            opacity: 0.4;
         }
 
+        /* ================= 7. نافذة الإعدادات الشبكية المربعة ================= */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -394,7 +569,9 @@
             direction: rtl;
         }
 
-        .modal-overlay.open { display: flex; }
+        .modal-overlay.open {
+            display: flex;
+        }
 
         .modal-card {
             width: 100%;
@@ -409,19 +586,29 @@
         }
 
         .modal-header {
-            display: flex; justify-content: space-between; align-items: center;
-            padding-bottom: 10px; margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
             border-bottom: 2px solid #ff8300;
         }
 
-        .modal-header h3 { font-size: 17.5px; font-weight: 700; color: #1a1a1a; }
+        .modal-header h3 {
+            font-size: 17.5px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
 
         .modal-close-x {
             background: #f2f2f2;
             border: none;
-            width: 30px; height: 30px;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
-            font-size: 15px; cursor: pointer; color: #333;
+            font-size: 15px;
+            cursor: pointer;
+            color: #333;
         }
 
         .cfg-grid-main {
@@ -435,19 +622,35 @@
             border: 1px solid #e3e5ec;
             border-radius: 14px;
             padding: 11px;
-            display: flex; flex-direction: column;
-            justify-content: space-between; gap: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
         }
 
-        .cfg-tile.full-span { grid-column: 1 / -1; }
+        .cfg-tile.full-span {
+            grid-column: 1 / -1;
+        }
 
         .cfg-tile-top {
-            display: flex; justify-content: space-between;
-            align-items: center; gap: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
         }
 
-        .cfg-title { font-size: 14.5px; font-weight: 700; color: #222222; line-height: 1.35; }
-        .cfg-sub { font-size: 12.5px; color: #777777; line-height: 1.35; }
+        .cfg-title {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #222222;
+            line-height: 1.35;
+        }
+
+        .cfg-sub {
+            font-size: 12.5px;
+            color: #777777;
+            line-height: 1.35;
+        }
 
         .cfg-mini-row {
             display: grid;
@@ -457,7 +660,8 @@
 
         .cfg-field label {
             display: block;
-            font-size: 12.5px; color: #666666;
+            font-size: 12.5px;
+            color: #666666;
             margin-bottom: 3px;
         }
 
@@ -473,39 +677,60 @@
             color: #111111;
         }
 
-        .manual-override-box { display: none; margin-top: 2px; }
-        .manual-override-box.show { display: block; }
+        .manual-override-box {
+            display: none;
+            margin-top: 2px;
+        }
+
+        .manual-override-box.show {
+            display: block;
+        }
 
         .cfg-check {
-            width: 18px; height: 18px;
+            width: 18px;
+            height: 18px;
             accent-color: #ff8300;
-            cursor: pointer; flex-shrink: 0;
+            cursor: pointer;
+            flex-shrink: 0;
         }
 
         .modal-actions {
-            display: flex; gap: 10px; margin-top: 14px;
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
         }
 
         .btn-ok {
-            flex: 2; height: 44px;
-            background: #ff8300; color: #ffffff;
-            border: none; border-radius: 12px;
+            flex: 2;
+            height: 44px;
+            background: #ff8300;
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
             font-family: 'Noto Sans Arabic', sans-serif;
-            font-size: 16px; font-weight: 700; cursor: pointer;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
         }
 
         .btn-cancel {
-            flex: 1; height: 44px;
-            background: #eaeaea; color: #333333;
-            border: none; border-radius: 12px;
+            flex: 1;
+            height: 44px;
+            background: #eaeaea;
+            color: #333333;
+            border: none;
+            border-radius: 12px;
             font-family: 'Noto Sans Arabic', sans-serif;
-            font-size: 15px; font-weight: 600; cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
         }
     </style>
 </head>
 <body>
 
 <div class="screen">
+    <!-- 1. شريط الحالة العلوي -->
     <div class="status-bar">
         <div class="status-left">
             <div class="battery-wrap">
@@ -516,6 +741,7 @@
                 <div class="battery-cap"></div>
             </div>
 
+            <!-- الشبكتين -->
             <div class="sim-signals">
                 <svg width="14" height="12" viewBox="0 0 14 12" fill="none">
                     <rect x="0.8" y="8.5" width="2" height="2.7" rx="0.5" fill="#111111"/>
@@ -542,6 +768,7 @@
         <div class="clock-val ltr-input" id="statusClockVal" contenteditable="true" spellcheck="false">12:47</div>
     </div>
 
+    <!-- 2. الهيدر الأسود -->
     <header class="app-header">
         <span class="header-title rtl-input" id="headerTitleVal">تفاصيل العملية</span>
 
@@ -552,21 +779,26 @@
         </div>
     </header>
 
+    <!-- 3. جسم الصفحة الأبيض -->
     <main class="main-sheet">
+        <!-- دائرة الصح الخضراء: ضغطة واحدة لفتح الإعدادات -->
         <div class="success-badge" id="successBadgeBtn" title="اضغط لفتح إعدادات التوليد">
             <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
         </div>
 
+        <!-- المبلغ -->
         <div class="amount-row">
             <span class="amount-number ltr-input" id="amountVal" contenteditable="true" spellcheck="false">6.0</span>
             <span class="currency-label rtl-input" id="currencyVal" contenteditable="true" spellcheck="false">جنيه</span>
             <span class="info-circle" aria-hidden="true">i</span>
         </div>
 
+        <!-- السطر الفرعي -->
         <div class="sub-status-line rtl-input" id="subStatusVal" contenteditable="true" spellcheck="false">عملية تحويل أموال تمت عمليه الدفع بنجاح</div>
 
+        <!-- البطاقة الأولى: من / إلى -->
         <div class="card-box">
             <div class="card-row party-block">
                 <span class="party-label">من</span>
@@ -584,6 +816,7 @@
             </div>
         </div>
 
+        <!-- البطاقة الثانية: تفاصيل العملية -->
         <div class="card-box">
             <div class="card-row">
                 <span class="field-label">حالة العملية</span>
@@ -607,6 +840,7 @@
             </div>
         </div>
 
+        <!-- مكان رفع صورة ميزة وحفظها تلقائياً -->
         <div class="meeza-row">
             <div class="meeza-upload-box" id="meezaUploadBox" title="اضغط لاختيار صورة ميزة">
                 <span class="meeza-placeholder">اختر صورة</span>
@@ -616,6 +850,7 @@
         </div>
     </main>
 
+    <!-- 4. فوتر زر المشاركة -->
     <div class="footer-bar">
         <button class="btn-share-main" type="button">
             <span class="share-icon-left" aria-hidden="true">
@@ -631,6 +866,7 @@
         </button>
     </div>
 
+    <!-- 5. التلات أزرار السفلية تحت كلمة مشاركة -->
     <div class="android-nav" aria-hidden="true">
         <div class="nav-item">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round">
@@ -652,6 +888,7 @@
     </div>
 </div>
 
+<!-- ================= نافذة إعدادات التوليد العشوائي ================= -->
 <div class="modal-overlay" id="randomModal">
     <div class="modal-card">
         <div class="modal-header">
@@ -660,6 +897,7 @@
         </div>
 
         <div class="cfg-grid-main">
+            <!-- 1. التاريخ -->
             <div class="cfg-tile full-span">
                 <div class="cfg-tile-top">
                     <div>
@@ -684,6 +922,7 @@
                 </div>
             </div>
 
+            <!-- 2. رقم المعاملة -->
             <div class="cfg-tile">
                 <div class="cfg-tile-top">
                     <div>
@@ -698,6 +937,7 @@
                 </div>
             </div>
 
+            <!-- 3. الساعة -->
             <div class="cfg-tile">
                 <div class="cfg-tile-top">
                     <div>
@@ -712,6 +952,7 @@
                 </div>
             </div>
 
+            <!-- 4. المبلغ -->
             <div class="cfg-tile full-span">
                 <div class="cfg-tile-top">
                     <div>
@@ -736,6 +977,7 @@
                 </div>
             </div>
 
+            <!-- 5. رقم الهاتف 012 -->
             <div class="cfg-tile">
                 <div class="cfg-tile-top">
                     <div>
@@ -750,6 +992,7 @@
                 </div>
             </div>
 
+            <!-- 6. البطارية والشبكة -->
             <div class="cfg-tile">
                 <div class="cfg-tile-top">
                     <div>
@@ -764,6 +1007,7 @@
                 </div>
             </div>
 
+            <!-- 7. الاسم العشوائي -->
             <div class="cfg-tile full-span">
                 <div class="cfg-tile-top">
                     <div>
@@ -907,7 +1151,9 @@
         'txnTypeVal', 'txnDateVal', 'txnTimeVal', 'txnIdVal', 'shareLabelVal'
     ];
 
-    function byId(id) { return document.getElementById(id); }
+    function byId(id) {
+        return document.getElementById(id);
+    }
 
     function readStorage(key) {
         try {
@@ -927,7 +1173,9 @@
         } catch (e) {}
     }
 
-    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function pick(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+    }
 
     function randInt(min, max) {
         const lo = Math.ceil(Math.min(min, max));
@@ -1105,12 +1353,16 @@
     function openModal() {
         fillModalFromConfig();
         const modal = byId('randomModal');
-        if (modal) modal.classList.add('open');
+        if (modal) {
+            modal.classList.add('open');
+        }
     }
 
     function closeModal() {
         const modal = byId('randomModal');
-        if (modal) modal.classList.remove('open');
+        if (modal) {
+            modal.classList.remove('open');
+        }
     }
 
     function buildRandomPersonName(lang, partsCount) {
