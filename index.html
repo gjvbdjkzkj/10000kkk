@@ -3,6 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <!-- الإضافات بتاعة ملء الشاشة زي الكود القديم -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
     <title>تفاصيل العملية</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,20 +21,22 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        /* تعديل عشان ياخد مساحة الشاشة كلها */
         html, body {
             width: 100vw;
-            height: 100vh;
+            height: 100dvh; 
             margin: 0;
             padding: 0;
             background-color: #ffffff;
             font-family: 'Noto Sans Arabic', 'Roboto', sans-serif;
             font-size: 16px;
             overflow: hidden;
+            overscroll-behavior: none;
         }
 
         .screen {
             width: 100vw;
-            height: 100vh;
+            height: 100dvh;
             background-color: #ffffff;
             display: flex;
             flex-direction: column;
@@ -504,7 +512,7 @@
             -webkit-user-select: none;
         }
 
-        /* ================= 6. التلات أزرار السفلية تحت كلمة مشاركة (شكل فقط غير قابل للتعديل) ================= */
+        /* ================= 6. التلات أزرار السفلية تحت كلمة مشاركة ================= */
         .android-nav {
             height: 54px;
             width: 100%;
@@ -517,7 +525,7 @@
             direction: ltr;
             user-select: none;
             -webkit-user-select: none;
-            pointer-events: none;
+            /* تم إزالة pointer-events: none; عشان الأزرار تشتغل زي الكود القديم */
         }
 
         .nav-item {
@@ -529,7 +537,13 @@
             opacity: 0.9;
             user-select: none;
             -webkit-user-select: none;
-            pointer-events: none;
+            cursor: pointer;
+            transition: transform 0.12s ease, opacity 0.12s ease;
+        }
+        
+        .nav-item:active {
+            transform: scale(0.8);
+            opacity: 0.4;
         }
 
         /* ================= 7. نافذة الإعدادات الشبكية المربعة ================= */
