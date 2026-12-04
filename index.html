@@ -12,6 +12,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- مكتبة تصوير الشاشة -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
     <style>
         * {
             box-sizing: border-box;
@@ -362,6 +366,11 @@
         .field-val.green-status {
             color: #5bc278;
             font-weight: 400;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .field-val.green-status:active {
+            opacity: 0.5;
         }
 
         .meeza-row {
@@ -529,7 +538,6 @@
             direction: ltr;
             user-select: none;
             -webkit-user-select: none;
-            transition: opacity 0.2s ease, height 0.2s ease;
         }
 
         .nav-item {
@@ -542,7 +550,6 @@
             user-select: none;
             -webkit-user-select: none;
             cursor: pointer;
-            transition: transform 0.12s ease, opacity 0.12s ease;
         }
         
         .nav-item:active {
@@ -719,9 +726,160 @@
             font-weight: 600;
             cursor: pointer;
         }
+        
+        /* تأثير وميض عند تصوير الشاشة */
+        .flash-effect {
+            position: fixed;
+            inset: 0;
+            background-color: #ffffff;
+            opacity: 0;
+            z-index: 99999;
+            pointer-events: none;
+            transition: opacity 0.1s ease;
+        }
+        .flash-effect.active {
+            opacity: 0.8;
+        }
+
+        /* ================= 8. نافذة معاينة السكرين شوت الجديدة ================= */
+        .preview-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            direction: rtl;
+        }
+        .preview-modal-overlay.open {
+            display: flex;
+        }
+        .preview-modal-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 16px;
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            font-family: 'Noto Sans Arabic', sans-serif;
+        }
+        .preview-modal-card h3 {
+            text-align: center;
+            font-size: 16px;
+            color: #1a1a1a;
+            margin-bottom: 5px;
+        }
+        .preview-img-container {
+            width: 100%;
+            max-height: 55vh;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+        .preview-img-container img {
+            width: 100%;
+            display: block;
+        }
+        .preview-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .preview-actions button {
+            flex: 1;
+            height: 45px;
+            border-radius: 10px;
+            font-family: 'Noto Sans Arabic', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: opacity 0.2s;
+        }
+        .preview-actions button:active {
+            opacity: 0.8;
+        }
+        #downloadImgBtn {
+            background: #ff8300;
+            color: #ffffff;
+            flex: 2;
+        }
+        #cancelImgBtn {
+            background: #eaeaea;
+            color: #333333;
+            flex: 1;
+        }
+
+        /* ================= 9. نافذة خيارات التصوير ================= */
+        .shot-options-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 10001;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            direction: rtl;
+        }
+        .shot-options-overlay.open {
+            display: flex;
+        }
+        .shot-options-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 18px;
+            width: 100%;
+            max-width: 360px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            font-family: 'Noto Sans Arabic', sans-serif;
+        }
+        .shot-options-card h3 {
+            text-align: center;
+            font-size: 16px;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+        .shot-opt-btn {
+            width: 100%;
+            height: 46px;
+            border-radius: 10px;
+            font-family: 'Noto Sans Arabic', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: opacity 0.2s;
+        }
+        .shot-opt-btn:active {
+            opacity: 0.8;
+        }
+        #shotFullBtn {
+            background: #ff8300;
+            color: #ffffff;
+        }
+        #shotPartialBtn {
+            background: #24b42e;
+            color: #ffffff;
+        }
+        #shotCancelBtn {
+            background: #eaeaea;
+            color: #333333;
+        }
     </style>
 </head>
 <body>
+
+<!-- تأثير الوميض -->
+<div class="flash-effect" id="flashEffect"></div>
 
 <div class="screen" id="mainScreen">
     <!-- 1. شريط الحالة العلوي -->
@@ -808,7 +966,8 @@
         <div class="card-box">
             <div class="card-row">
                 <span class="field-label">حالة العملية</span>
-                <span class="field-val ar-text green-status rtl-input" id="txnStatusVal" contenteditable="true" spellcheck="false">ناجحة</span>
+                <!-- سر السكرين شوت هنا -->
+                <span class="field-val ar-text green-status rtl-input" id="txnStatusVal">ناجحة</span>
             </div>
             <div class="card-row">
                 <span class="field-label">نوع العملية</span>
@@ -854,25 +1013,26 @@
 
     <div class="android-nav" id="androidNav" aria-hidden="true">
         <div class="nav-item">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round">
                 <line x1="4" y1="6.5" x2="20" y2="6.5"></line>
                 <line x1="4" y1="12" x2="20" y2="12"></line>
                 <line x1="4" y1="17.5" x2="20" y2="17.5"></line>
             </svg>
         </div>
         <div class="nav-item">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2">
                 <circle cx="12" cy="12" r="8.5"></circle>
             </svg>
         </div>
         <div class="nav-item">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.1" stroke-linejoin="round">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.1" stroke-linejoin="round">
                 <polygon points="18 5 6 12 18 19 18 5"></polygon>
             </svg>
         </div>
     </div>
 </div>
 
+<!-- ================= نافذة إعدادات التوليد ================= -->
 <div class="modal-overlay" id="randomModal">
     <div class="modal-card">
         <div class="modal-header">
@@ -1024,42 +1184,38 @@
     </div>
 </div>
 
+<!-- ================= نافذة معاينة السكرين شوت ================= -->
+<div class="preview-modal-overlay" id="previewModal">
+    <div class="preview-modal-card">
+        <h3>معاينة السكرين شوت</h3>
+        <div class="preview-img-container">
+            <img id="previewImg" src="" alt="Screenshot Preview">
+        </div>
+        <div class="preview-actions">
+            <button type="button" id="downloadImgBtn">تنزيل</button>
+            <button type="button" id="cancelImgBtn">إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= نافذة خيارات التصوير ================= -->
+<div class="shot-options-overlay" id="shotOptionsModal">
+    <div class="shot-options-card">
+        <h3>اختر نوع التصوير</h3>
+        <button type="button" class="shot-opt-btn" id="shotFullBtn">تصوير الشاشة كاملة</button>
+        <button type="button" class="shot-opt-btn" id="shotPartialBtn">تصوير الجزء الظاهر فقط</button>
+        <button type="button" class="shot-opt-btn" id="shotCancelBtn">إلغاء</button>
+    </div>
+</div>
+
 <script>
 (function () {
     const MEEZA_STORAGE_KEY = 'saved_meeza_logo_v1';
     const CFG_STORAGE_KEY = 'receipt_random_cfg_v4';
     const DATA_STORAGE_KEY = 'receipt_saved_fields_v4';
 
-    // =====================================================================
-    // [الإضافة الجديدة] التحكم الديناميكي في ملء الشاشة ولوحة المفاتيح
-    // =====================================================================
-    function enterFullScreen() {
-        if (window.median && window.median.android && window.median.android.screen) {
-            window.median.android.screen.fullScreen();
-        }
-    }
-
-    function exitFullScreen() {
-        if (window.median && window.median.android && window.median.android.screen) {
-            window.median.android.screen.normal();
-        }
-    }
-
-    // تفعيل ملء الشاشة عند فتح التطبيق
-    enterFullScreen();
-
-    // الاستماع للكيبورد: لو فتح نرجع الشاشة عادية، ولو قفل نرجع نعمل فول سكرين
-    if (window.median && window.median.android && window.median.android.keyboard) {
-        window.median.android.keyboard.listen(function(data) {
-            if (data.visible) {
-                exitFullScreen(); // الكيبورد مفتوح، إظهار شريط الحالة لتجنب الحجب
-            } else {
-                enterFullScreen(); // الكيبورد مقفول، إخفاء شريط الحالة
-            }
-        });
-    }
-    // =====================================================================
-
+    let currentScreenshotDataUrl = '';
+    let currentScreenshotFilename = '';
 
     const DEFAULT_CFG = {
         randomDate: true, dateFrom: '2026-11-01', dateTo: '2026-12-01', manualDate: '',
@@ -1094,7 +1250,9 @@
     };
 
     const ARABIC_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-    const FIELD_IDS = ['batteryVal', 'netTypeVal', 'netSpeedVal', 'netUnitVal', 'statusClockVal', 'amountVal', 'currencyVal', 'subStatusVal', 'senderNameVal', 'senderPhoneVal', 'receiverNameVal', 'receiverPhoneVal', 'txnStatusVal', 'txnTypeVal', 'txnDateVal', 'txnTimeVal', 'txnIdVal', 'shareLabelVal'];
+    const MONTHS_EN = { 'يناير': '01', 'فبراير': '02', 'مارس': '03', 'أبريل': '04', 'مايو': '05', 'يونيو': '06', 'يوليو': '07', 'أغسطس': '08', 'سبتمبر': '09', 'أكتوبر': '10', 'نوفمبر': '11', 'ديسمبر': '12' };
+
+    const FIELD_IDS = ['batteryVal', 'netTypeVal', 'netSpeedVal', 'netUnitVal', 'statusClockVal', 'amountVal', 'currencyVal', 'subStatusVal', 'senderNameVal', 'senderPhoneVal', 'receiverNameVal', 'receiverPhoneVal', 'txnTypeVal', 'txnDateVal', 'txnTimeVal', 'txnIdVal', 'shareLabelVal'];
 
     function byId(id) { return document.getElementById(id); }
     function readStorage(key) { try { return window.localStorage ? window.localStorage.getItem(key) : null; } catch (e) { return null; } }
@@ -1263,6 +1421,144 @@
 
     function restoreMeezaImage() { const saved = readStorage(MEEZA_STORAGE_KEY) || memoryStore.meeza; if (saved) { memoryStore.meeza = saved; applyMeezaImage(saved); } }
 
+    // =====================================================================
+    // خيارات التصوير
+    // =====================================================================
+    function openShotOptions() {
+        const modal = byId('shotOptionsModal');
+        if (modal) modal.classList.add('open');
+    }
+
+    function closeShotOptions() {
+        const modal = byId('shotOptionsModal');
+        if (modal) modal.classList.remove('open');
+    }
+
+    // دالة تصوير الشاشة الكاملة (بتاخد scrollHeight عشان تصور كل حاجة)
+    function takeScreenshot(targetElement) {
+        if (document.activeElement) { document.activeElement.blur(); }
+
+        const flash = byId('flashEffect');
+        if (flash) {
+            flash.classList.add('active');
+            setTimeout(() => flash.classList.remove('active'), 150);
+        }
+
+        const fullWidth = targetElement.scrollWidth;
+        const fullHeight = targetElement.scrollHeight;
+
+        return html2canvas(targetElement, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            width: fullWidth,
+            height: fullHeight,
+            windowWidth: fullWidth,
+            windowHeight: fullHeight,
+            scrollX: 0,
+            scrollY: 0
+        }).then(canvas => {
+            currentScreenshotDataUrl = canvas.toDataURL('image/jpeg', 0.95);
+
+            let dateStr = byId('txnDateVal').textContent.trim();
+            let timeStr = byId('txnTimeVal').textContent.trim();
+
+            let parts = dateStr.split(' ');
+            let d = (parts[0] || '01').padStart(2, '0');
+            let m = MONTHS_EN[parts[1]] || '01';
+            let y = parts[2] || '2026';
+
+            let timeParts = timeStr.split(':');
+            let h = (timeParts[0] || '12').padStart(2, '0');
+            let min = (timeParts[1] || '00').padStart(2, '0');
+            let s = (timeParts[2] || '00').padStart(2, '0');
+
+            currentScreenshotFilename = `Screenshot_${y}${m}${d}-${h}${min}${s}.jpg`;
+
+            byId('previewImg').src = currentScreenshotDataUrl;
+            byId('previewModal').classList.add('open');
+        });
+    }
+
+    // [تعديل] دالة تصوير الشاشة كاملة
+    function takeFullScreenshot() {
+        closeShotOptions();
+        const target = byId('mainScreen');
+        takeScreenshot(target);
+    }
+
+    // [تعديل] دالة تصوير الجزء الظاهر فقط (الـ Viewport الحالي بالظبط)
+    function takePartialScreenshot() {
+        closeShotOptions();
+        const target = byId('mainScreen');
+        
+        if (document.activeElement) { document.activeElement.blur(); }
+
+        const flash = byId('flashEffect');
+        if (flash) {
+            flash.classList.add('active');
+            setTimeout(() => flash.classList.remove('active'), 150);
+        }
+
+        // هنا بنصور الـ Viewport الحالي بس (عرض وطول الشاشة الظاهرة)
+        const visibleWidth = target.clientWidth;
+        const visibleHeight = target.clientHeight;
+
+        return html2canvas(target, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            width: visibleWidth,
+            height: visibleHeight,
+            windowWidth: visibleWidth,
+            windowHeight: visibleHeight,
+            scrollX: 0,
+            scrollY: 0
+        }).then(canvas => {
+            currentScreenshotDataUrl = canvas.toDataURL('image/jpeg', 0.95);
+
+            let dateStr = byId('txnDateVal').textContent.trim();
+            let timeStr = byId('txnTimeVal').textContent.trim();
+
+            let parts = dateStr.split(' ');
+            let d = (parts[0] || '01').padStart(2, '0');
+            let m = MONTHS_EN[parts[1]] || '01';
+            let y = parts[2] || '2026';
+
+            let timeParts = timeStr.split(':');
+            let h = (timeParts[0] || '12').padStart(2, '0');
+            let min = (timeParts[1] || '00').padStart(2, '0');
+            let s = (timeParts[2] || '00').padStart(2, '0');
+
+            currentScreenshotFilename = `Screenshot_${y}${m}${d}-${h}${min}${s}.jpg`;
+
+            byId('previewImg').src = currentScreenshotDataUrl;
+            byId('previewModal').classList.add('open');
+        });
+    }
+
+    function downloadScreenshot() {
+        if (!currentScreenshotDataUrl) return;
+
+        if (window.median && window.median.android && window.median.android.saveImageToGallery) {
+            window.median.android.saveImageToGallery(currentScreenshotDataUrl, currentScreenshotFilename, 
+                function() {
+                    byId('previewModal').classList.remove('open');
+                },
+                function(error) {
+                    alert("حدث خطأ أثناء الحفظ: " + error);
+                }
+            );
+        } else {
+            const link = document.createElement('a');
+            link.download = currentScreenshotFilename;
+            link.href = currentScreenshotDataUrl;
+            link.click();
+            byId('previewModal').classList.remove('open');
+        }
+    }
+    // =====================================================================
+
     function bindEvents() {
         const rndBtn = byId('randomTriggerBtn'); if (rndBtn) rndBtn.addEventListener('click', runRandomGeneration);
         const badgeBtn = byId('successBadgeBtn'); if (badgeBtn) badgeBtn.addEventListener('click', openModal);
@@ -1270,6 +1566,34 @@
         const closeX = byId('closeModalX'); if (closeX) closeX.addEventListener('click', closeModal);
         const cancelBtn = byId('cancelSettingsBtn'); if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
         const okBtn = byId('saveSettingsBtn'); if (okBtn) okBtn.addEventListener('click', saveAndGenerate);
+
+        // الضغط على "ناجحة" بيفتح نافذة الخيارات
+        const statusBadge = byId('txnStatusVal');
+        if (statusBadge) {
+            statusBadge.addEventListener('click', function(e) {
+                e.preventDefault();
+                openShotOptions();
+            });
+        }
+
+        // أزرار نافذة الخيارات
+        const shotFullBtn = byId('shotFullBtn');
+        if (shotFullBtn) shotFullBtn.addEventListener('click', takeFullScreenshot);
+
+        const shotPartialBtn = byId('shotPartialBtn');
+        if (shotPartialBtn) shotPartialBtn.addEventListener('click', takePartialScreenshot);
+
+        const shotCancelBtn = byId('shotCancelBtn');
+        if (shotCancelBtn) shotCancelBtn.addEventListener('click', closeShotOptions);
+
+        // أزرار نافذة المعاينة
+        const downloadBtn = byId('downloadImgBtn');
+        if (downloadBtn) downloadBtn.addEventListener('click', downloadScreenshot);
+        
+        const cancelImgBtn = byId('cancelImgBtn');
+        if (cancelImgBtn) cancelImgBtn.addEventListener('click', function() {
+            byId('previewModal').classList.remove('open');
+        });
 
         const cfgInputs = ['optRandomDate', 'optDateFrom', 'optDateTo', 'manualDateVal', 'optRandomTxn', 'manualTxnVal', 'optRandomTime', 'manualTimeVal', 'optRandomAmount', 'optAmountMin', 'optAmountMax', 'manualAmountVal', 'optRandomPhone', 'manualPhoneVal', 'optRandomStatus', 'manualBattVal', 'optRandomName', 'optNameLang', 'optNameParts', 'manualNameVal'];
         for (let i = 0; i < cfgInputs.length; i++) { const el = byId(cfgInputs[i]); if (el) { el.addEventListener('change', onConfigChange); el.addEventListener('input', onConfigChange); } }
