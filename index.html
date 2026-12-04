@@ -529,7 +529,6 @@
             direction: ltr;
             user-select: none;
             -webkit-user-select: none;
-            /* إضافة ترانسيشن عشان الإخفاء يكون ناعم */
             transition: opacity 0.2s ease, height 0.2s ease;
         }
 
@@ -1032,46 +1031,35 @@
     const DATA_STORAGE_KEY = 'receipt_saved_fields_v4';
 
     // =====================================================================
-    // [1] كود إجبار تطبيق Median على وضع ملء الشاشة وإخفاء شريط الحالة
+    // [الإضافة الجديدة] التحكم الديناميكي في ملء الشاشة ولوحة المفاتيح
     // =====================================================================
-    function forceAppFullscreen() {
+    function enterFullScreen() {
         if (window.median && window.median.android && window.median.android.screen) {
             window.median.android.screen.fullScreen();
         }
     }
-    
-    // محاولة فورية، ومحاولة تانية أول ما المستخدم يدوس (لأن المتصفحات بتمنعها أوتوماتيك)
-    forceAppFullscreen();
-    document.body.addEventListener('click', forceAppFullscreen, { once: true });
 
-    // =====================================================================
-    // [2] كود حل مشكلة الكيبورد (بيخفي الأزرار السفلية ويزق الشاشة لفوق)
-    // =====================================================================
-    function handleKeyboardOverlay() {
-        if (window.visualViewport) {
-            window.visualViewport.addEventListener('resize', function() {
-                const navBar = document.getElementById('androidNav');
-                const activeEl = document.activeElement;
-                
-                // لو الكيبورد اتفتح (طول الشاشة المرئية قل)
-                if (window.visualViewport.height < window.innerHeight - 100) {
-                    if (navBar) navBar.style.display = 'none'; // اخفي الأزرار
-                    
-                    // زق الخانة اللي بتتكتب فيها لفوق
-                    if (activeEl && activeEl.getAttribute('contenteditable') === 'true') {
-                        setTimeout(function() {
-                            activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        }, 150);
-                    }
-                } else {
-                    // لو الكيبورد اتقفل رجع الأزرار
-                    if (navBar) navBar.style.display = 'flex';
-                }
-            });
+    function exitFullScreen() {
+        if (window.median && window.median.android && window.median.android.screen) {
+            window.median.android.screen.normal();
         }
     }
-    handleKeyboardOverlay();
+
+    // تفعيل ملء الشاشة عند فتح التطبيق
+    enterFullScreen();
+
+    // الاستماع للكيبورد: لو فتح نرجع الشاشة عادية، ولو قفل نرجع نعمل فول سكرين
+    if (window.median && window.median.android && window.median.android.keyboard) {
+        window.median.android.keyboard.listen(function(data) {
+            if (data.visible) {
+                exitFullScreen(); // الكيبورد مفتوح، إظهار شريط الحالة لتجنب الحجب
+            } else {
+                enterFullScreen(); // الكيبورد مقفول، إخفاء شريط الحالة
+            }
+        });
+    }
     // =====================================================================
+
 
     const DEFAULT_CFG = {
         randomDate: true, dateFrom: '2026-11-01', dateTo: '2026-12-01', manualDate: '',
