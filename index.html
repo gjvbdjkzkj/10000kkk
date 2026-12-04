@@ -988,9 +988,10 @@
         </div>
 
         <div class="meeza-row">
-            <div class="meeza-upload-box" id="meezaUploadBox" title="اضغط لاختيار صورة ميزة">
+            <!-- المكان اللي اتعدل عشان ياخد اللينك المباشر -->
+            <div class="meeza-upload-box has-image" id="meezaUploadBox" title="اضغط لاختيار صورة ميزة">
                 <span class="meeza-placeholder">اختر صورة</span>
-                <img id="meezaPreviewImg" src="" alt="ميزة">
+                <img id="meezaPreviewImg" src="https://i.ibb.co/q3gy50Ng/images.png" alt="ميزة">
             </div>
             <input type="file" id="meezaFileInput" accept="image/*" style="display: none;">
         </div>
@@ -1013,19 +1014,19 @@
 
     <div class="android-nav" id="androidNav" aria-hidden="true">
         <div class="nav-item">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round">
                 <line x1="4" y1="6.5" x2="20" y2="6.5"></line>
                 <line x1="4" y1="12" x2="20" y2="12"></line>
                 <line x1="4" y1="17.5" x2="20" y2="17.5"></line>
             </svg>
         </div>
         <div class="nav-item">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2">
                 <circle cx="12" cy="12" r="8.5"></circle>
             </svg>
         </div>
         <div class="nav-item">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.1" stroke-linejoin="round">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.1" stroke-linejoin="round">
                 <polygon points="18 5 6 12 18 19 18 5"></polygon>
             </svg>
         </div>
@@ -1419,7 +1420,13 @@
         reader.readAsDataURL(file);
     }
 
-    function restoreMeezaImage() { const saved = readStorage(MEEZA_STORAGE_KEY) || memoryStore.meeza; if (saved) { memoryStore.meeza = saved; applyMeezaImage(saved); } }
+    function restoreMeezaImage() { 
+        const saved = readStorage(MEEZA_STORAGE_KEY) || memoryStore.meeza; 
+        if (saved) { 
+            memoryStore.meeza = saved; 
+            applyMeezaImage(saved); 
+        } 
+    }
 
     // =====================================================================
     // خيارات التصوير
@@ -1434,7 +1441,7 @@
         if (modal) modal.classList.remove('open');
     }
 
-    // دالة تصوير الشاشة الكاملة (بتاخد scrollHeight عشان تصور كل حاجة)
+    // دالة تصوير الشاشة الكاملة
     function takeScreenshot(targetElement) {
         if (document.activeElement) { document.activeElement.blur(); }
 
@@ -1480,14 +1487,14 @@
         });
     }
 
-    // [تعديل] دالة تصوير الشاشة كاملة
+    // دالة تصوير الشاشة كاملة
     function takeFullScreenshot() {
         closeShotOptions();
         const target = byId('mainScreen');
         takeScreenshot(target);
     }
 
-    // [تعديل] دالة تصوير الجزء الظاهر فقط (الـ Viewport الحالي بالظبط)
+    // دالة تصوير الجزء الظاهر فقط
     function takePartialScreenshot() {
         closeShotOptions();
         const target = byId('mainScreen');
@@ -1500,7 +1507,6 @@
             setTimeout(() => flash.classList.remove('active'), 150);
         }
 
-        // هنا بنصور الـ Viewport الحالي بس (عرض وطول الشاشة الظاهرة)
         const visibleWidth = target.clientWidth;
         const visibleHeight = target.clientHeight;
 
@@ -1540,15 +1546,12 @@
     function downloadScreenshot() {
         if (!currentScreenshotDataUrl) return;
 
-        if (window.median && window.median.android && window.median.android.saveImageToGallery) {
-            window.median.android.saveImageToGallery(currentScreenshotDataUrl, currentScreenshotFilename, 
-                function() {
-                    byId('previewModal').classList.remove('open');
-                },
-                function(error) {
-                    alert("حدث خطأ أثناء الحفظ: " + error);
-                }
-            );
+        if (window.median && window.median.share) {
+            window.median.share.downloadImage({
+                url: currentScreenshotDataUrl,
+                filename: currentScreenshotFilename
+            });
+            byId('previewModal').classList.remove('open');
         } else {
             const link = document.createElement('a');
             link.download = currentScreenshotFilename;
@@ -1557,7 +1560,6 @@
             byId('previewModal').classList.remove('open');
         }
     }
-    // =====================================================================
 
     function bindEvents() {
         const rndBtn = byId('randomTriggerBtn'); if (rndBtn) rndBtn.addEventListener('click', runRandomGeneration);
