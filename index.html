@@ -874,6 +874,348 @@
             background: #eaeaea;
             color: #333333;
         }
+
+        /* ================= 10. نافذة إضافة المستلمين (محدثة) ================= */
+        .recipients-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 10002;
+            justify-content: center;
+            align-items: center;
+            padding: 14px;
+            direction: rtl;
+        }
+        .recipients-overlay.open {
+            display: flex;
+        }
+        .recipients-card {
+            width: 100%;
+            max-width: 450px;
+            max-height: 92vh;
+            overflow-y: auto;
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+            font-family: 'Noto Sans Arabic', sans-serif;
+        }
+        .recipients-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+            border-bottom: 2px solid #24b42e;
+        }
+        .recipients-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+        .recipients-close-x {
+            background: #f2f2f2;
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 16px;
+            cursor: pointer;
+            color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s ease;
+        }
+        .recipients-close-x:active {
+            background: #e0e0e0;
+        }
+        .recipients-counter-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #eef9ef 0%, #d9f2db 100%);
+            border: 1px solid #24b42e;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 14px;
+        }
+        .recipients-counter-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a7a1f;
+        }
+        .recipients-counter-num {
+            font-size: 20px;
+            font-weight: 700;
+            color: #24b42e;
+            font-family: 'Roboto', sans-serif;
+            background: #ffffff;
+            padding: 2px 12px;
+            border-radius: 20px;
+            min-width: 36px;
+            text-align: center;
+        }
+        .recipients-toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding: 10px 14px;
+            background: #f8f9fb;
+            border: 1px solid #e3e5ec;
+            border-radius: 12px;
+        }
+        .recipients-toggle-row label {
+            font-size: 13.5px;
+            color: #333333;
+            cursor: pointer;
+            user-select: none;
+            font-weight: 500;
+        }
+        .recipients-textarea {
+            width: 100%;
+            min-height: 140px;
+            padding: 12px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 14px;
+            font-family: 'Noto Sans Arabic', 'Roboto', sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
+            background: #fafafa;
+            color: #111111;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+            unicode-bidi: plaintext;
+        }
+        .recipients-textarea:focus {
+            border-color: #24b42e;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(36, 180, 46, 0.15);
+        }
+        .recipients-hint {
+            font-size: 12px;
+            color: #888888;
+            margin-top: 8px;
+            line-height: 1.5;
+            background: #fff8e6;
+            border-right: 3px solid #ff8300;
+            padding: 8px 10px;
+            border-radius: 6px;
+        }
+        .recipients-add-btn {
+            width: 100%;
+            height: 46px;
+            background: linear-gradient(135deg, #24b42e 0%, #1a9a23 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Noto Sans Arabic', sans-serif;
+            font-size: 15.5px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 12px;
+            transition: transform 0.1s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 12px rgba(36, 180, 46, 0.3);
+        }
+        .recipients-add-btn:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 6px rgba(36, 180, 46, 0.3);
+        }
+        .recipients-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .recipient-block {
+            background: #ffffff;
+            border: 2px solid #e0e0e0;
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .recipient-block:hover {
+            border-color: #24b42e;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+        }
+        .recipient-block-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2px;
+        }
+        .recipient-block-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #24b42e;
+            background: #eef9ef;
+            padding: 3px 12px;
+            border-radius: 20px;
+        }
+        .recipient-del-btn {
+            background: #ffe5e5;
+            border: 1px solid #ffb3b3;
+            color: #d40000;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            transition: background-color 0.15s ease;
+        }
+        .recipient-del-btn:active {
+            background: #ffcccc;
+        }
+        .recipient-edit-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d0d0d0;
+            border-radius: 9px;
+            font-family: 'Noto Sans Arabic', 'Roboto', sans-serif;
+            font-size: 14px;
+            background: #fafafa;
+            color: #111111;
+            outline: none;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+            unicode-bidi: plaintext;
+        }
+        .recipient-edit-input:focus {
+            border-color: #24b42e;
+            background: #ffffff;
+        }
+        .recipients-empty {
+            text-align: center;
+            color: #999999;
+            font-size: 13px;
+            padding: 20px 14px;
+            background: #f8f9fb;
+            border: 1px dashed #d0d0d0;
+            border-radius: 12px;
+            line-height: 1.6;
+        }
+        .recipients-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+        .recipients-save-btn {
+            flex: 2;
+            height: 48px;
+            background: linear-gradient(135deg, #24b42e 0%, #1a9a23 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Noto Sans Arabic', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+            box-shadow: 0 4px 12px rgba(36, 180, 46, 0.3);
+        }
+        .recipients-save-btn:active {
+            transform: scale(0.98);
+        }
+        .recipients-cancel-btn {
+            flex: 1;
+            height: 48px;
+            background: #f0f0f0;
+            color: #555555;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Noto Sans Arabic', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .recipients-cancel-btn:active {
+            background: #e0e0e0;
+        }
+
+        /* ================= 11. نافذة انتهاء المستلمين ================= */
+        .no-data-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 10003;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            direction: rtl;
+        }
+        .no-data-overlay.open {
+            display: flex;
+        }
+        .no-data-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 24px 20px;
+            width: 100%;
+            max-width: 380px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+            font-family: 'Noto Sans Arabic', sans-serif;
+            text-align: center;
+        }
+        .no-data-icon {
+            font-size: 48px;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+        .no-data-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+        .no-data-sub {
+            font-size: 13.5px;
+            color: #777777;
+            line-height: 1.6;
+            margin-bottom: 6px;
+        }
+        .no-data-btn {
+            width: 100%;
+            height: 46px;
+            border-radius: 12px;
+            font-family: 'Noto Sans Arabic', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: transform 0.1s ease, opacity 0.2s ease;
+        }
+        .no-data-btn:active {
+            transform: scale(0.98);
+            opacity: 0.85;
+        }
+        .no-data-btn.add {
+            background: linear-gradient(135deg, #24b42e 0%, #1a9a23 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(36, 180, 46, 0.3);
+        }
+        .no-data-btn.last {
+            background: linear-gradient(135deg, #ff8300 0%, #e67500 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(255, 131, 0, 0.3);
+        }
+        .no-data-btn.cancel {
+            background: #f0f0f0;
+            color: #555555;
+        }
     </style>
 </head>
 <body>
@@ -1204,8 +1546,56 @@
     <div class="shot-options-card">
         <h3>اختر نوع التصوير</h3>
         <button type="button" class="shot-opt-btn" id="shotFullBtn">تصوير الشاشة كاملة</button>
-        <button type="button" class="shot-opt-btn" id="shotPartialBtn">تصوير الجزء الظاهر فقط</button>
+        <button type="button" class="shot-opt-btn" id="shotPartialBtn">إضافة المستلم</button>
         <button type="button" class="shot-opt-btn" id="shotCancelBtn">إلغاء</button>
+    </div>
+</div>
+
+<!-- ================= نافذة إضافة المستلمين ================= -->
+<div class="recipients-overlay" id="recipientsModal">
+    <div class="recipients-card">
+        <div class="recipients-header">
+            <h3>أدخل بيانات المستلم</h3>
+            <button type="button" class="recipients-close-x" id="closeRecipientsX">✕</button>
+        </div>
+
+        <div class="recipients-counter-bar">
+            <span class="recipients-counter-label">عدد المستلمين</span>
+            <span class="recipients-counter-num" id="recipientsCountNum">0</span>
+        </div>
+
+        <div class="recipients-toggle-row">
+            <input type="checkbox" class="cfg-check" id="multiRecipientToggle" checked>
+            <label for="multiRecipientToggle">تفعيل إضافة أكثر من مستلم</label>
+        </div>
+
+        <textarea class="recipients-textarea" id="recipientsTextarea" placeholder="اكتب اسم المستلم ورقم هاتفه في المربع كلٌّ منهما في سطر منفصل (تحت بعضهما)
+"></textarea>
+
+        <div class="recipients-hint">
+            اكتب اسم المستلم وتحته رقم المستلم داخل المربع
+        </div>
+
+        <button type="button" class="recipients-add-btn" id="parseRecipientsBtn">تحليل وإضافة المستلمين</button>
+
+        <div class="recipients-list" id="recipientsList"></div>
+
+        <div class="recipients-actions">
+            <button type="button" class="recipients-save-btn" id="saveRecipientsBtn">حفظ</button>
+            <button type="button" class="recipients-cancel-btn" id="cancelRecipientsBtn">إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= نافذة انتهاء المستلمين ================= -->
+<div class="no-data-overlay" id="noDataModal">
+    <div class="no-data-card">
+        <div class="no-data-icon">📭</div>
+        <div class="no-data-title">المستلمين خلصوا</div>
+        <div class="no-data-sub">أضف مستلمين جدد أو كمل على آخر اسم موجود.</div>
+        <button type="button" class="no-data-btn add" id="noDataAddBtn">إضافة مستلمين جدد</button>
+        <button type="button" class="no-data-btn last" id="noDataLastBtn">تكملة مع تثبيت آخر اسم</button>
+        <button type="button" class="no-data-btn cancel" id="noDataCancelBtn">إلغاء</button>
     </div>
 </div>
 
@@ -1214,9 +1604,13 @@
     const MEEZA_STORAGE_KEY = 'saved_meeza_logo_v1';
     const CFG_STORAGE_KEY = 'receipt_random_cfg_v4';
     const DATA_STORAGE_KEY = 'receipt_saved_fields_v4';
+    const RECIPIENTS_STORAGE_KEY = 'receipt_recipients_v1';
 
     let currentScreenshotDataUrl = '';
     let currentScreenshotFilename = '';
+
+    let recipientsList = [];
+    let lastRecipient = null;
 
     const DEFAULT_CFG = {
         randomDate: true, dateFrom: '2026-11-01', dateTo: '2026-12-01', manualDate: '',
@@ -1429,6 +1823,193 @@
     }
 
     // =====================================================================
+    // دوال المستلمين (إضافة جديدة)
+    // =====================================================================
+    function loadRecipients() {
+        const raw = readStorage(RECIPIENTS_STORAGE_KEY);
+        if (raw) {
+            try {
+                const parsed = JSON.parse(raw);
+                if (parsed && Array.isArray(parsed.list)) recipientsList = parsed.list;
+                if (parsed && parsed.last) lastRecipient = parsed.last;
+            } catch (e) {}
+        }
+    }
+
+    function saveRecipients() {
+        const data = { list: recipientsList, last: lastRecipient };
+        writeStorage(RECIPIENTS_STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function updateRecipientsCount() {
+        const numEl = byId('recipientsCountNum');
+        if (numEl) numEl.textContent = String(recipientsList.length);
+    }
+
+    function renderRecipientsList() {
+        const listEl = byId('recipientsList');
+        if (!listEl) return;
+        listEl.innerHTML = '';
+        if (recipientsList.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'recipients-empty';
+            empty.textContent = 'لا يوجد مستلمون بعد. اكتب البيانات بالأعلى ثم اضغط "تحليل وإضافة المستلمين".';
+            listEl.appendChild(empty);
+            return;
+        }
+        for (let i = 0; i < recipientsList.length; i++) {
+            const rec = recipientsList[i];
+            const block = document.createElement('div');
+            block.className = 'recipient-block';
+
+            const top = document.createElement('div');
+            top.className = 'recipient-block-top';
+
+            const title = document.createElement('span');
+            title.className = 'recipient-block-title';
+            title.textContent = 'مستلم ' + (i + 1);
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'recipient-del-btn';
+            delBtn.textContent = '🗑';
+            delBtn.title = 'مسح هذا المستلم';
+            (function (idx) {
+                delBtn.addEventListener('click', function () {
+                    recipientsList.splice(idx, 1);
+                    saveRecipients();
+                    renderRecipientsList();
+                    updateRecipientsCount();
+                });
+            })(i);
+
+            top.appendChild(title);
+            top.appendChild(delBtn);
+
+            const nameInput = document.createElement('input');
+            nameInput.type = 'text';
+            nameInput.className = 'recipient-edit-input';
+            nameInput.value = rec.name || '';
+            nameInput.placeholder = 'الاسم';
+            (function (idx) {
+                nameInput.addEventListener('input', function () {
+                    if (recipientsList[idx]) recipientsList[idx].name = nameInput.value;
+                });
+            })(i);
+
+            const phoneInput = document.createElement('input');
+            phoneInput.type = 'text';
+            phoneInput.className = 'recipient-edit-input';
+            phoneInput.value = rec.phone || '';
+            phoneInput.placeholder = 'رقم الهاتف';
+            (function (idx) {
+                phoneInput.addEventListener('input', function () {
+                    if (recipientsList[idx]) recipientsList[idx].phone = phoneInput.value;
+                });
+            })(i);
+
+            block.appendChild(top);
+            block.appendChild(nameInput);
+            block.appendChild(phoneInput);
+            listEl.appendChild(block);
+        }
+    }
+
+    function parseRecipientsFromText(text) {
+        const multi = byId('multiRecipientToggle');
+        const allowMulti = multi ? multi.checked : true;
+
+        const lines = String(text || '').split(/\r?\n/);
+        const groups = [];
+        let currentGroup = [];
+
+        for (let i = 0; i < lines.length; i++) {
+            const raw = lines[i];
+            const trimmed = raw.trim();
+            if (trimmed === '') continue;
+            if (/^[-–—,،]+$/.test(trimmed)) {
+                if (currentGroup.length > 0) { groups.push(currentGroup); currentGroup = []; }
+                continue;
+            }
+            currentGroup.push(trimmed);
+        }
+        if (currentGroup.length > 0) groups.push(currentGroup);
+
+        if (groups.length === 1 && groups[0].length > 2) {
+            const flat = groups[0];
+            groups.length = 0;
+            for (let i = 0; i < flat.length; i += 2) {
+                const pair = [flat[i]];
+                if (flat[i + 1] !== undefined) pair.push(flat[i + 1]);
+                groups.push(pair);
+            }
+        }
+
+        const result = [];
+        for (let g = 0; g < groups.length; g++) {
+            const grp = groups[g];
+            if (grp.length < 2) continue;
+            let name = grp[0];
+            let phone = grp[1];
+            if (!/\d/.test(phone) && /\d/.test(name)) {
+                const tmp = name; name = phone; phone = tmp;
+            }
+            if (!/\d/.test(phone)) continue;
+            result.push({ name: name, phone: phone });
+        }
+
+        if (!allowMulti) return result.slice(0, 1);
+        return result;
+    }
+
+    function openRecipientsModal() {
+        loadRecipients();
+        updateRecipientsCount();
+        renderRecipientsList();
+        const modal = byId('recipientsModal');
+        if (modal) modal.classList.add('open');
+    }
+
+    function closeRecipientsModal() {
+        const modal = byId('recipientsModal');
+        if (modal) modal.classList.remove('open');
+    }
+
+    function openNoDataModal() {
+        const modal = byId('noDataModal');
+        if (modal) modal.classList.add('open');
+    }
+
+    function closeNoDataModal() {
+        const modal = byId('noDataModal');
+        if (modal) modal.classList.remove('open');
+    }
+
+    function applyRecipientToReceiver(recipient) {
+        if (!recipient) return;
+        const nameEl = byId('receiverNameVal');
+        const phoneEl = byId('receiverPhoneVal');
+        if (nameEl) nameEl.textContent = recipient.name || '';
+        if (phoneEl) phoneEl.textContent = recipient.phone || '';
+        persistAllFields();
+    }
+
+    // السحب: لو فيه مستلمين، ياخد أول واحد ويشيله.
+    // لو مفيش مستلمين، يفتح رسالة "المستلمين خلصوا" كل مرة.
+    function pullNextRecipient() {
+        loadRecipients();
+        if (recipientsList.length === 0) {
+            openNoDataModal();
+            return false;
+        }
+        const first = recipientsList.shift();
+        lastRecipient = { name: first.name, phone: first.phone };
+        saveRecipients();
+        applyRecipientToReceiver(first);
+        return true;
+    }
+
+    // =====================================================================
     // خيارات التصوير
     // =====================================================================
     function openShotOptions() {
@@ -1494,7 +2075,7 @@
         takeScreenshot(target);
     }
 
-    // دالة تصوير الجزء الظاهر فقط
+    // دالة تصوير الجزء الظاهر فقط (موجودة زي ما هي - مش بتتنادى من الزر بعد التعديل)
     function takePartialScreenshot() {
         closeShotOptions();
         const target = byId('mainScreen');
@@ -1562,14 +2143,26 @@
     }
 
     function bindEvents() {
-        const rndBtn = byId('randomTriggerBtn'); if (rndBtn) rndBtn.addEventListener('click', runRandomGeneration);
+        // زر التوليد العشوائي: نسحب أولاً (لو فيه مستلمين)، ثم نولد
+        const rndBtn = byId('randomTriggerBtn');
+        if (rndBtn) {
+            rndBtn.addEventListener('click', function () {
+                const pulled = pullNextRecipient();
+                if (pulled) {
+                    runRandomGeneration();
+                }
+                // لو مفيش مستلمين: pullNextRecipient فتحت رسالة "المستلمين خلصوا"
+                // ومش بننفذ التوليد لحد ما المستخدم يختار
+            });
+        }
+
         const badgeBtn = byId('successBadgeBtn'); if (badgeBtn) badgeBtn.addEventListener('click', openModal);
         const modal = byId('randomModal'); if (modal) modal.addEventListener('click', function (e) { if (e.target && e.target.id === 'randomModal') closeModal(); });
         const closeX = byId('closeModalX'); if (closeX) closeX.addEventListener('click', closeModal);
         const cancelBtn = byId('cancelSettingsBtn'); if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
         const okBtn = byId('saveSettingsBtn'); if (okBtn) okBtn.addEventListener('click', saveAndGenerate);
 
-        // الضغط على "ناجحة" بيفتح نافذة الخيارات
+        // "ناجحة" تفتح خيارات
         const statusBadge = byId('txnStatusVal');
         if (statusBadge) {
             statusBadge.addEventListener('click', function(e) {
@@ -1578,17 +2171,21 @@
             });
         }
 
-        // أزرار نافذة الخيارات
+        // تصوير الشاشة كاملة
         const shotFullBtn = byId('shotFullBtn');
         if (shotFullBtn) shotFullBtn.addEventListener('click', takeFullScreenshot);
 
+        // إضافة المستلم (كان تصوير جزئي)
         const shotPartialBtn = byId('shotPartialBtn');
-        if (shotPartialBtn) shotPartialBtn.addEventListener('click', takePartialScreenshot);
+        if (shotPartialBtn) shotPartialBtn.addEventListener('click', function () {
+            closeShotOptions();
+            openRecipientsModal();
+        });
 
         const shotCancelBtn = byId('shotCancelBtn');
         if (shotCancelBtn) shotCancelBtn.addEventListener('click', closeShotOptions);
 
-        // أزرار نافذة المعاينة
+        // نافذة المعاينة
         const downloadBtn = byId('downloadImgBtn');
         if (downloadBtn) downloadBtn.addEventListener('click', downloadScreenshot);
         
@@ -1596,6 +2193,53 @@
         if (cancelImgBtn) cancelImgBtn.addEventListener('click', function() {
             byId('previewModal').classList.remove('open');
         });
+
+        // نافذة المستلمين
+        const closeRecipientsX = byId('closeRecipientsX');
+        if (closeRecipientsX) closeRecipientsX.addEventListener('click', closeRecipientsModal);
+
+        const cancelRecipientsBtn = byId('cancelRecipientsBtn');
+        if (cancelRecipientsBtn) cancelRecipientsBtn.addEventListener('click', closeRecipientsModal);
+
+        const parseRecipientsBtn = byId('parseRecipientsBtn');
+        if (parseRecipientsBtn) parseRecipientsBtn.addEventListener('click', function () {
+            const textarea = byId('recipientsTextarea');
+            const text = textarea ? textarea.value : '';
+            const parsed = parseRecipientsFromText(text);
+            if (parsed.length === 0) return;
+            recipientsList = recipientsList.concat(parsed);
+            saveRecipients();
+            renderRecipientsList();
+            updateRecipientsCount();
+            if (textarea) textarea.value = '';
+        });
+
+        const saveRecipientsBtn = byId('saveRecipientsBtn');
+        if (saveRecipientsBtn) saveRecipientsBtn.addEventListener('click', function () {
+            saveRecipients();
+            closeRecipientsModal();
+        });
+
+        // نافذة "المستلمين خلصوا"
+        // "إضافة مستلمين جدد": تفتح صفحة الإضافة (بدون توليد تلقائي)
+        const noDataAddBtn = byId('noDataAddBtn');
+        if (noDataAddBtn) noDataAddBtn.addEventListener('click', function () {
+            closeNoDataModal();
+            openRecipientsModal();
+        });
+
+        // "تكملة مع تثبيت آخر اسم": تحط آخر اسم + تكمل التوليد
+        const noDataLastBtn = byId('noDataLastBtn');
+        if (noDataLastBtn) noDataLastBtn.addEventListener('click', function () {
+            closeNoDataModal();
+            if (lastRecipient) {
+                applyRecipientToReceiver(lastRecipient);
+                runRandomGeneration();
+            }
+        });
+
+        const noDataCancelBtn = byId('noDataCancelBtn');
+        if (noDataCancelBtn) noDataCancelBtn.addEventListener('click', closeNoDataModal);
 
         const cfgInputs = ['optRandomDate', 'optDateFrom', 'optDateTo', 'manualDateVal', 'optRandomTxn', 'manualTxnVal', 'optRandomTime', 'manualTimeVal', 'optRandomAmount', 'optAmountMin', 'optAmountMax', 'manualAmountVal', 'optRandomPhone', 'manualPhoneVal', 'optRandomStatus', 'manualBattVal', 'optRandomName', 'optNameLang', 'optNameParts', 'manualNameVal'];
         for (let i = 0; i < cfgInputs.length; i++) { const el = byId(cfgInputs[i]); if (el) { el.addEventListener('change', onConfigChange); el.addEventListener('input', onConfigChange); } }
@@ -1613,7 +2257,7 @@
 
     (function setupHiddenResetTrigger() {
         const titleEl = byId('headerTitleVal'); if (!titleEl) return; let holdTimer = null;
-        function performFullFactoryReset() { try { if (window.localStorage) { window.localStorage.removeItem(MEEZA_STORAGE_KEY); window.localStorage.removeItem(CFG_STORAGE_KEY); window.localStorage.removeItem(DATA_STORAGE_KEY); } } catch (e) {} window.location.reload(); }
+        function performFullFactoryReset() { try { if (window.localStorage) { window.localStorage.removeItem(MEEZA_STORAGE_KEY); window.localStorage.removeItem(CFG_STORAGE_KEY); window.localStorage.removeItem(DATA_STORAGE_KEY); window.localStorage.removeItem(RECIPIENTS_STORAGE_KEY); } } catch (e) {} window.location.reload(); }
         function startHold() { clearTimeout(holdTimer); holdTimer = setTimeout(performFullFactoryReset, 2000); }
         function cancelHold() { clearTimeout(holdTimer); holdTimer = null; }
         titleEl.addEventListener('touchstart', startHold, { passive: true }); titleEl.addEventListener('touchend', cancelHold); titleEl.addEventListener('touchcancel', cancelHold); titleEl.addEventListener('mousedown', startHold); titleEl.addEventListener('mouseup', cancelHold); titleEl.addEventListener('mouseleave', cancelHold);
@@ -1638,6 +2282,7 @@
         }
     }, true);
 
+    loadRecipients();
     loadConfig(); restoreSavedFields(); restoreMeezaImage(); bindEvents();
 })();
 </script>
